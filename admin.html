@@ -29,11 +29,19 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <span id="syncModeBadge" class="px-2.5 sm:px-3 py-1.5 rounded-lg border font-mono-doc text-[11px] sm:text-xs"></span>
-        <button type="button" onclick="toggleCloudConfigPanel()"
-          class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-mono-doc text-xs text-zinc-200 transition cursor-pointer">
-          ⚙️ Veri Kaynağı
-        </button>
+        <!-- Yalnızca şifre doğrulandıktan sonra görünür -->
+        <div id="adminAuthedControls" class="hidden flex-wrap items-center gap-2">
+          <span id="syncModeBadge" class="px-2.5 sm:px-3 py-1.5 rounded-lg border font-mono-doc text-[11px] sm:text-xs"></span>
+          <button type="button" onclick="toggleCloudConfigPanel()"
+            class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-mono-doc text-xs text-zinc-200 transition cursor-pointer">
+            ⚙️ Veri Kaynağı
+          </button>
+          <button type="button" onclick="lockAdminSession()"
+            class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-red-950 border border-zinc-700 hover:border-red-800 font-mono-doc text-xs text-zinc-300 hover:text-red-300 transition cursor-pointer">
+            🔒 Kilitle
+          </button>
+        </div>
+
         <a href="./index.html"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white font-semibold text-xs sm:text-sm transition">
           <span>← Oyuna Dön</span>
@@ -42,30 +50,44 @@
     </div>
   </header>
 
-  <!-- PIN KİLİDİ (Yalnızca config.js içinde adminPin tanımlanmışsa gösterilir) -->
-  <section id="adminPinGate" class="hidden max-w-md mx-auto mt-16 px-4">
-    <div class="bg-[#0d0d10] border border-zinc-800 rounded-2xl p-6 text-center shadow-2xl">
-      <div class="text-3xl mb-2">🔐</div>
-      <h2 class="font-typewriter text-xl text-white mb-1">YÖNETİCİ DOĞRULAMASI</h2>
+  <!-- ZORUNLU ŞİFRE KİLİDİ (Doğrulanmadan hiçbir veri çekilmez ve gösterilmez) -->
+  <section id="adminPinGate" class="max-w-md mx-auto mt-14 sm:mt-20 px-4">
+    <div id="adminPinCard" class="bg-[#0d0d10] border border-zinc-800 rounded-2xl p-6 sm:p-7 text-center shadow-2xl">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-red-950/60 border border-red-800/70 text-2xl mb-3">
+        🔐
+      </div>
+      <div class="font-mono-doc text-[11px] text-red-500 uppercase tracking-widest mb-1">
+        YETKİLİ ERİŞİM KORUMASI
+      </div>
+      <h2 class="font-typewriter text-xl sm:text-2xl text-white mb-2">YÖNETİCİ GİRİŞİ</h2>
       <p class="font-mono-doc text-xs text-zinc-400 mb-5">
-        Katılımcı takip paneline erişmek için yönetici PIN kodunu girin.
+        Katılımcı ve skor listesi yalnızca yetkili yönetici tarafından görüntülenebilir. Devam etmek için yönetici şifresini girin.
       </p>
-      <form onsubmit="handleAdminPinSubmit(event)" class="space-y-3">
-        <input type="password" id="adminPinInput" required placeholder="Yönetici PIN..."
-          class="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-red-600 text-center text-white font-mono-doc text-base focus:outline-none" />
-        <div id="adminPinError" class="hidden text-xs font-mono-doc text-red-400">
-          Hatalı PIN kodu. Lütfen tekrar deneyin.
+
+      <form onsubmit="handleAdminPinSubmit(event)" class="space-y-3.5">
+        <div class="relative">
+          <input type="password" id="adminPinInput" required autocomplete="current-password"
+            placeholder="Yönetici şifresini girin..."
+            class="w-full pl-4 pr-11 py-3 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-red-600 text-center text-white font-mono-doc text-base focus:outline-none transition" />
+          <button type="button" onclick="togglePasswordVisibility()" aria-label="Şifreyi Göster/Gizle"
+            id="togglePwdBtn"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200 text-sm cursor-pointer">
+            👁️
+          </button>
         </div>
-        <button type="submit"
-          class="w-full py-3 rounded-xl bg-red-700 hover:bg-red-600 text-white font-bold text-sm uppercase tracking-wider cursor-pointer transition">
-          PANELE GİRİŞ YAP
+
+        <div id="adminPinError" class="hidden p-2.5 rounded-xl bg-red-950/50 border border-red-800/70 text-xs font-mono-doc text-red-300"></div>
+
+        <button type="submit" id="adminLoginBtn"
+          class="w-full py-3.5 rounded-xl bg-red-700 hover:bg-red-600 text-white font-bold text-sm uppercase tracking-wider shadow-[0_0_20px_rgba(220,38,38,0.35)] cursor-pointer transition">
+          DOĞRULA VE LİSTEYİ AÇ
         </button>
       </form>
     </div>
   </section>
 
-  <!-- ANA ADMİN İÇERİĞİ -->
-  <main id="adminMainContent" class="max-w-6xl mx-auto px-3.5 sm:px-5 pt-4 sm:pt-6 pb-16">
+  <!-- ANA ADMİN İÇERİĞİ (Şifre doğrulanana kadar tamamen gizli ve boş tutulur) -->
+  <main id="adminMainContent" class="hidden max-w-6xl mx-auto px-3.5 sm:px-5 pt-4 sm:pt-6 pb-16">
     <!-- BULUT BAĞLANTISI AYAR KUTUSU (Açılır/Kapanır) -->
     <section id="cloudConfigPanel" class="hidden mb-5 bg-[#0d0d10] border border-zinc-800 rounded-2xl p-4 sm:p-5">
       <div class="flex items-start justify-between gap-3 mb-2.5">

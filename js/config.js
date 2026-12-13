@@ -1,28 +1,32 @@
 /**
  * Gölgekapı Hastanesi – Gizli Soruşturma Dosyası 001
- * Uygulama ve Ortak Kullanıcı Listesi Yapılandırması
+ * Uygulama ve Güvenli Yönetici Yapılandırması
  *
- * Sistem kutudan çıktığı anda tüm telefon ve bilgisayarlar arasında ortak çalışan
- * çift katmanlı bulut senkronizasyonu (Canlı Olay Akışı + Kalıcı Bulut Kaydı) ile gelir.
- * İsteğe bağlı olarak özel bir Firebase Realtime Database URL'si de tanımlanabilir.
+ * Güvenlik Notu:
+ * Admin şifresi kaynak kodda açık metin (plaintext) olarak TUTULMAZ.
+ * Yalnızca 10.000 turlu tuzlanmış (salted) SHA-256 doğrulayıcı özeti saklanır.
  */
 window.GK_CONFIG = {
-  // Ortak Bulut Veritabanı Ayarları (Tüm Cihazlar Arası Otomatik Senkronizasyon)
+  // Ortak Bulut Veritabanı Ayarları (Oyuncular yalnızca kendi oturumunu yazar; listeyi yalnızca Admin okur)
   cloudSync: {
-    // Varsayılan aktif sunucusuz bulut kanalları (Statik hosting'de ek kurulum gerektirmez)
     liveStreamUrl: "https://ntfy.sh",
     liveStreamTopic: "gk001_816d0142ea8f17018ccb",
     snapshotApiUrl: "https://api.restful-api.dev/objects",
     snapshotObjectId: "ff808181a2289a8e01a26fa6e1e81978",
 
-    // İsteğe bağlı özel Firebase Realtime Database adresi (Doldurulursa birincil kaynak olur)
+    // İsteğe bağlı özel Firebase Realtime Database adresi
     firebaseDatabaseUrl: "",
     collectionPath: "golgekapi_001_users"
   },
 
-  // Admin Paneli (/admin.html) Giriş Şifresi
-  // Boş ("") bırakılırsa şifresiz doğrudan açılır. Şifre koymak için örn: "1234" yazın.
-  adminPin: "",
+  // Kriptografik Admin Kimlik Doğrulama Parametreleri (Salted Iterated SHA-256)
+  adminAuth: {
+    salt: "4f92acf1aaf46e2b513c2ace6e93fe36",
+    rounds: 10000,
+    verifier: "f5ff27fddad51e3b15e7811e5789e0ed1d09d25a2504b0a0b767a6186c7ab967",
+    maxAttempts: 5,
+    lockoutSeconds: 30
+  },
 
   // Yerel Depolama Anahtarları
   storageKeys: {

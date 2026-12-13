@@ -26,10 +26,6 @@
   let isCaseSolved = false;
   let wrongAttempts = 0;
 
-  window.GKLeaderboardUI.setSessionIdGetter(function () {
-    return currentSessionId;
-  });
-
   function refitScreen() {
     if (window.GKViewport && typeof window.GKViewport.fit === "function") {
       window.GKViewport.fit();
@@ -102,10 +98,8 @@
 
     openTab(1, true);
 
-    // Katılımcıyı tüm cihazların ortak bulut listesine anında kaydet
-    syncActiveUserSession({ completedAt: null }, { immediate: true }).then(function () {
-      window.GKLeaderboardUI.refreshUserLists(true);
-    });
+    // Katılımcıyı ortak bulut sistemine kaydet (Liste yalnızca şifreli Admin panelinde görünür)
+    syncActiveUserSession({ completedAt: null }, { immediate: true });
   }
 
   function openTab(tabNumber, skipSync) {
@@ -341,7 +335,6 @@
         completedAt: new Date().toISOString()
       }, { immediate: true });
 
-      await window.GKLeaderboardUI.refreshUserLists(true);
       refitScreen();
     } else {
       wrongAttempts += 1;
@@ -420,13 +413,11 @@
     document.getElementById("gameShell").classList.add("hidden");
     document.getElementById("introScreen").classList.remove("hidden");
 
-    window.GKLeaderboardUI.refreshUserLists(true);
     refitScreen();
   }
 
-  // Sayfa yüklendiğinde ortak katılımcı listesini buluttan çek ve ekranı otomatik ölçekle
+  // Sayfa yüklendiğinde ekranı otomatik ölçekle
   document.addEventListener("DOMContentLoaded", function () {
-    window.GKLeaderboardUI.refreshUserLists(true);
     refitScreen();
   });
 

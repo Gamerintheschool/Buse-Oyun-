@@ -589,6 +589,15 @@
     } catch (e) {}
   }
 
+  function stopRealtimeSubscription() {
+    if (sseSource) {
+      try {
+        sseSource.close();
+      } catch (e) {}
+      sseSource = null;
+    }
+  }
+
   // =========================================================
   // ANA OKUMA / YAZMA / SİLME METOTLARI
   // =========================================================
@@ -804,8 +813,8 @@
     };
   }
 
-  // Sayfa açılır açılmaz gerçek zamanlı bulut dinleyicisini başlat
-  startRealtimeSubscription();
+  // Güvenlik: Gerçek zamanlı liste dinleyicisi oyuncu sayfasında başlatılmaz;
+  // yalnızca Admin şifresi doğrulandıktan sonra admin.js tarafından başlatılır.
 
   window.UserStore = {
     escapeHtml: escapeHtml,
@@ -816,6 +825,8 @@
     getCloudBaseUrl: getFirebaseBaseUrl,
     setCloudUrlOverride: setCloudUrlOverride,
     getCloudUrlOverride: getCloudUrlOverride,
+    startRealtimeSubscription: startRealtimeSubscription,
+    stopRealtimeSubscription: stopRealtimeSubscription,
     getLocalUsers: function (sortMode) {
       return sortUsers(stateToUserArray(loadLocalState()), sortMode || "leaderboard");
     },
