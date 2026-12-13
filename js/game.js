@@ -12,6 +12,10 @@
   };
 
   let currentSessionId = null;
+  let sessionStartedAtIso = null;
+  let sessionStartedAtMs = 0;
+  let lastCloudTabSyncMs = 0;
+
   let detectiveName = "Dedektif";
   let currentTab = 1;
   let isUVOn = false;
@@ -26,6 +30,12 @@
     return currentSessionId;
   });
 
+  function refitScreen() {
+    if (window.GKViewport && typeof window.GKViewport.fit === "function") {
+      window.GKViewport.fit();
+    }
+  }
+
   function getStageLabelForState() {
     if (isCaseSolved) return "Vaka Çözüldü";
     if (currentTab === 4) return isLockSolved ? "Dosya 04 (Kilit Açık)" : "Dosya 04 (Kilit)";
@@ -33,7 +43,7 @@
     return "Dosya 0" + currentTab;
   }
 
-  function syncActiveUserSession(extraFields) {
+  function syncActiveUserSession(extraFields, options) {
     if (!currentSessionId) return Promise.resolve();
     const timerState = window.GKTimer.getState();
     const payload = Object.assign({
@@ -48,10 +58,12 @@
       baseSeconds: timerState.baseSeconds,
       penalty: timerState.penaltySeconds,
       wrongAttempts: wrongAttempts,
-      timeFormatted: timerState.timeFormatted
+      timeFormatted: timerState.timeFormatted,
+      startedAt: sessionStartedAtIso,
+      startedAtMs: sessionStartedAtMs
     }, extraFields || {});
 
-    return window.UserStore.upsertUser(payload);
+    return window.UserStore.upsertUser(payload, options);
   }
 
   // ==========================================
@@ -63,8 +75,13 @@
     const val = input ? input.value.trim() : "";
     if (!val) return;
 
+    if (input) input.blur();
+
     detectiveName = val;
     currentSessionId = window.UserStore.generateSessionId();
+    sessionStartedAtMs = Date.now();
+    sessionStartedAtIso = new Date(sessionStartedAtMs).toISOString();
+    lastCloudTabSyncMs = sessionStartedAtMs;
     wrongAttempts = 0;
     isCaseSolved = false;
 
@@ -74,25 +91,24 @@
     if (badge) badge.textContent = "• Dedektif: " + detectiveName;
 
     document.getElementById("introScreen").classList.add("hidden");
-    document.getElementById("topBar").classList.remove("hidden");
-    document.getElementById("investigationScreen").classList.remove("hidden");
+    document.getElementById("gameShell").classList.remove("hidden");
 
+    // Yerel süreyi güncelle (ağ trafiği üretmeden yerel süreyi taze tutar)
     window.GKTimer.startTimer(function () {
       if (!isCaseSolved) {
-        syncActiveUserSession();
+        syncActiveUserSession(null, { localOnly: true });
       }
     });
 
-    openTab(1);
-    syncActiveUserSession({
-      startedAt: new Date().toISOString(),
-      completedAt: null
-    }).then(function () {
+    openTab(1, true);
+
+    // Katılımcıyı tüm cihazların ortak bulut listesine anında kaydet
+    syncActiveUserSession({ completedAt: null }, { immediate: true }).then(function () {
       window.GKLeaderboardUI.refreshUserLists(true);
     });
   }
 
-  function openTab(tabNumber) {
+  function openTab(tabNumber, skipSync) {
     currentTab = tabNumber;
     window.GKAudio.playPaperSound();
 
@@ -120,11 +136,17 @@
       }
     }
 
-    if (currentSessionId && !isCaseSolved) {
-      syncActiveUserSession();
+    const activeBody = document.querySelector("#file" + tabNumber + " .file-scroll-area");
+    if (activeBody) activeBody.scrollTop = 0;
+
+    if (!skipSync && currentSessionId && !isCaseSolved) {
+      const now = Date.now();
+      const shouldPushCloud = (now - lastCloudTabSyncMs) >= 6000;
+      if (shouldPushCloud) lastCloudTabSyncMs = now;
+      syncActiveUserSession(null, { localOnly: !shouldPushCloud });
     }
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    refitScreen();
   }
 
   // ==========================================
@@ -187,7 +209,7 @@
       "İŞARETLİ KANIT: " + markedLogs.size + " / " + RULES.maxMarkedLogs;
 
     if (currentSessionId && !isCaseSolved) {
-      syncActiveUserSession();
+      syncActiveUserSession(null, { localOnly: true });
     }
   }
 
@@ -210,6 +232,7 @@
       window.GKAudio.playErrorSound();
       feedback.innerHTML = "⚠️ Kilidi test etmek için 3 sorunun tamamını yanıtlamalısın.";
       feedback.classList.remove("hidden");
+      refitScreen();
       return;
     }
 
@@ -231,7 +254,8 @@
       tab5.classList.add("text-red-400", "border-red-800/70");
       document.getElementById("tab5LockIcon").textContent = "🔓 HÜKÜM";
 
-      syncActiveUserSession();
+      syncActiveUserSession(null, { immediate: true });
+      refitScreen();
     } else {
       wrongAttempts += 1;
       window.GKAudio.playErrorSound();
@@ -245,7 +269,8 @@
       void feedback.offsetWidth;
       feedback.classList.add("shake-animate");
 
-      syncActiveUserSession();
+      syncActiveUserSession(null, { immediate: false });
+      refitScreen();
     }
   }
 
@@ -279,8 +304,10 @@
   function hideFeedback() {
     const box = document.getElementById("feedbackBox");
     if (!box) return;
+    const wasVisible = !box.classList.contains("hidden");
     box.classList.add("hidden");
     box.classList.remove("shake-animate");
+    if (wasVisible) refitScreen();
   }
 
   async function submitSolution() {
@@ -289,8 +316,9 @@
     if (!selectedSuspect || !selectedCause) {
       window.GKAudio.playErrorSound();
       box.innerHTML = "⚠️ Hüküm mühürlemek için hem <strong>Sorumlu Kişiyi</strong> hem de <strong>Temel Kök Nedeni</strong> seçmelisin.";
-      box.className = "mb-5 p-4 rounded-xl border border-amber-600/80 bg-amber-950/40 text-amber-200 font-mono-doc text-xs sm:text-sm";
+      box.className = "mb-3 p-3 rounded-xl border border-amber-600/80 bg-amber-950/40 text-amber-200 font-mono-doc text-xs sm:text-sm";
       box.classList.remove("hidden");
+      refitScreen();
       return;
     }
 
@@ -305,14 +333,16 @@
 
       document.getElementById("decisionForm").classList.add("hidden");
       document.getElementById("solvedContainer").classList.remove("hidden");
+      refitScreen();
 
       await syncActiveUserSession({
         status: "solved",
         stageLabel: "Vaka Çözüldü",
         completedAt: new Date().toISOString()
-      });
+      }, { immediate: true });
 
       await window.GKLeaderboardUI.refreshUserLists(true);
+      refitScreen();
     } else {
       wrongAttempts += 1;
       window.GKAudio.playErrorSound();
@@ -322,15 +352,18 @@
         '<div class="font-bold text-red-400">HÜKÜM REDDEDİLDİ — Yanlış şüpheli veya ikincil semptom seçildi. +' +
           RULES.verdictPenaltySeconds + " saniye ceza eklendi!</div>" +
         '<div class="mt-1 text-zinc-300">İkincil stresörleri değil, Buse Hemşire\'yi istifaya sürükleyen doğrudan kök nedeni ve faili seç.</div>';
-      box.className = "mb-5 p-4 rounded-xl border border-red-600/80 bg-red-950/50 text-red-200 font-mono-doc text-xs sm:text-sm shake-animate";
+      box.className = "mb-3 p-3 rounded-xl border border-red-600/80 bg-red-950/50 text-red-200 font-mono-doc text-xs sm:text-sm shake-animate";
       box.classList.remove("hidden");
 
-      syncActiveUserSession();
+      syncActiveUserSession(null, { immediate: false });
+      refitScreen();
     }
   }
 
   function resetForNewPlayer() {
     currentSessionId = null;
+    sessionStartedAtIso = null;
+    sessionStartedAtMs = 0;
     isUVOn = false;
     markedLogs.clear();
     isLockSolved = false;
@@ -384,20 +417,19 @@
 
     // Açılış ekranına dön
     document.getElementById("startDetectiveName").value = "";
-    document.getElementById("topBar").classList.add("hidden");
-    document.getElementById("investigationScreen").classList.add("hidden");
+    document.getElementById("gameShell").classList.add("hidden");
     document.getElementById("introScreen").classList.remove("hidden");
 
     window.GKLeaderboardUI.refreshUserLists(true);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    refitScreen();
   }
 
-  // Sayfa yüklendiğinde mevcut katılımcı sayılarını çek
+  // Sayfa yüklendiğinde ortak katılımcı listesini buluttan çek ve ekranı otomatik ölçekle
   document.addEventListener("DOMContentLoaded", function () {
     window.GKLeaderboardUI.refreshUserLists(true);
+    refitScreen();
   });
 
-  // HTML içi onclick/onsubmit bağlayıcılarını dışa aç
   window.handleStartSubmit = handleStartSubmit;
   window.openTab = openTab;
   window.toggleUVLight = toggleUVLight;

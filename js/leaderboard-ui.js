@@ -4,6 +4,7 @@
 (function () {
   let activeFilter = "all"; // "all" | "solved" | "investigating"
   let currentSessionIdGetter = function () { return null; };
+  let cachedList = [];
 
   function setSessionIdGetter(fn) {
     if (typeof fn === "function") {
@@ -56,21 +57,25 @@
       ? "border-red-700/80 bg-red-950/20"
       : "border-zinc-800 bg-zinc-900/90";
 
+    const displayTime = isSolved
+      ? (item.timeFormatted || window.UserStore.formatTime(item.seconds))
+      : (item.liveTimeFormatted || item.timeFormatted || window.UserStore.formatTime(item.seconds));
+
     return (
-      '<div class="flex items-center justify-between px-3.5 sm:px-4 py-3 rounded-xl border ' + rowBorder + ' transition">' +
-        '<div class="flex items-center gap-3 min-w-0">' +
+      '<div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border ' + rowBorder + ' transition">' +
+        '<div class="flex items-center gap-2.5 min-w-0">' +
           rankBadgeHtml +
           '<div class="min-w-0">' +
             '<div class="flex items-center min-w-0">' +
-              '<span class="font-semibold text-white text-sm sm:text-base truncate">' + esc(item.name) + "</span>" +
+              '<span class="font-semibold text-white text-xs sm:text-sm truncate">' + esc(item.name) + "</span>" +
               meTag +
             "</div>" +
             "<div>" + statusSubtext + "</div>" +
           "</div>" +
         "</div>" +
         '<div class="text-right shrink-0 ml-3">' +
-          '<span class="font-mono-doc font-bold ' + (isSolved ? "text-red-400" : "text-zinc-300") + ' text-sm sm:text-base">' +
-            esc(item.timeFormatted || window.UserStore.formatTime(item.seconds)) +
+          '<span class="font-mono-doc font-bold ' + (isSolved ? "text-red-400" : "text-zinc-300") + ' text-xs sm:text-sm">' +
+            esc(displayTime) +
           "</span>" +
           penaltyText +
         "</div>" +
@@ -93,15 +98,14 @@
     const solvedCount = allUsers.filter(function (u) { return u.status === "solved"; }).length;
     const activeCount = count - solvedCount;
 
-    const introBadge = document.getElementById("introUserCountBadge");
-    if (introBadge) introBadge.textContent = String(count);
-
-    const topBadge = document.getElementById("topUserCountBadge");
-    if (topBadge) topBadge.textContent = String(count);
+    ["introUserCountBadge", "introBottomUserCountBadge", "topUserCountBadge"].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = String(count);
+    });
 
     const summaryEls = document.querySelectorAll(".js-user-summary-stats");
     summaryEls.forEach(function (el) {
-      el.textContent = "Toplam: " + count + " • Çözen: " + solvedCount + " • Soruşturmada: " + activeCount;
+      el.textContent = "Toplam: " + count + " • Çözen: " + solvedCount + " • Aktif: " + activeCount;
     });
   }
 
@@ -117,10 +121,11 @@
   }
 
   function renderIntoContainers(allUsers) {
-    updateCountBadges(allUsers);
+    cachedList = allUsers || [];
+    updateCountBadges(cachedList);
     updateFilterButtonsUI();
 
-    const filtered = filterList(allUsers);
+    const filtered = filterList(cachedList);
     const currentId = currentSessionIdGetter();
 
     const emptyMessage = activeFilter === "solved"
@@ -186,10 +191,26 @@
     }
   });
 
-  // Sekmeler arası güncelleme geldiğinde otomatik yenile
+  // Canlı bulut SSE veya sekme güncellemesi geldiğinde anında çiz
   window.UserStore.subscribe(function () {
     renderIntoContainers(window.UserStore.getLocalUsers("leaderboard"));
   });
+
+  // Modal veya sonuç ekranı açıkken aktif soruşturmadakilerin sayacını yerelde akıcı ilerlet
+  setInterval(function () {
+    const modal = document.getElementById("userListModal");
+    const solved = document.getElementById("solvedContainer");
+    const isModalOpen = modal && !modal.classList.contains("hidden");
+    const isSolvedVisible = solved && !solved.classList.contains("hidden");
+    if (isModalOpen || isSolvedVisible) {
+      renderIntoContainers(window.UserStore.getLocalUsers("leaderboard"));
+    }
+  }, 1000);
+
+  // Periyodik arka plan bulut yoklaması (SSE desteklemeyen ağlar için güvence)
+  setInterval(function () {
+    window.UserStore.fetchUsers("leaderboard").then(renderIntoContainers);
+  }, 10000);
 
   window.GKLeaderboardUI = {
     setSessionIdGetter: setSessionIdGetter,

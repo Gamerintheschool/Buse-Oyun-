@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Gölgekapı Hastanesi – Gizli Soruşturma Dosyası 001</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,73 +10,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600;700;900&family=Special+Elite&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
-<body class="bg-[#050505] text-zinc-100 selection:bg-red-900 selection:text-white">
+<body class="app-fit-body bg-[#050505] text-zinc-100 selection:bg-red-900 selection:text-white">
   <div class="noise-overlay"></div>
 
-  <!-- ÜST KONTROL ÇUBUĞU (Soruşturma başladığında görünür) -->
-  <header id="topBar" class="hidden sticky top-0 z-30 bg-[#050505]/95 backdrop-blur-md border-b border-zinc-800/90 px-4 py-3">
-    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse shrink-0"></span>
-        <div class="truncate">
-          <span class="font-mono-doc text-xs sm:text-sm tracking-wider text-zinc-400 uppercase">
-            DOSYA <span class="text-red-500 font-bold">#001</span>
-          </span>
-          <span id="activeDetectiveBadge" class="ml-2 text-xs font-mono-doc text-zinc-500 hidden sm:inline"></span>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <!-- Ceza Bildirim Alanı -->
-        <div id="penaltyIndicator" class="hidden font-mono-doc text-xs sm:text-sm font-bold text-red-500"></div>
-
-        <!-- Ortak Katılımcı / Skor Listesi Butonu -->
-        <button type="button" onclick="openUserListModal()" aria-label="Ortak Katılımcı ve Skor Listesi"
-          class="flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-zinc-200 transition cursor-pointer">
-          <span>👥</span>
-          <span class="hidden sm:inline">Liste</span>
-          <span id="topUserCountBadge" class="px-1.5 py-0.2 rounded bg-red-950/80 border border-red-800/70 font-mono-doc text-[11px] text-red-300">0</span>
-        </button>
-
-        <!-- Süre Sayacı -->
-        <div class="flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-lg">
-          <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-          </svg>
-          <span id="timerDisplay" class="font-mono-doc text-sm sm:text-base font-bold text-zinc-100 tracking-wider">00:00</span>
-        </div>
-
-        <!-- Ses Aç/Kapat -->
-        <button id="audioToggleBtn" onclick="toggleAudio()" aria-label="Sesi Aç veya Kapat"
-          class="flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-zinc-200 transition cursor-pointer">
-          <span id="audioIcon">🔊</span>
-          <span id="audioLabel" class="hidden sm:inline">Ses Açık</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- 1. KAN LEKELİ SİYAH AÇILIŞ EKRANI -->
-  <section id="introScreen" class="relative min-h-screen flex flex-col items-center justify-center px-5 py-10 overflow-hidden bg-[#050505]">
-    <!-- Sol üst ortak katılımcı listesi kontrolü -->
-    <div class="absolute top-4 left-4 z-20">
-      <button type="button" onclick="openUserListModal()" class="flex items-center gap-2 bg-zinc-950/90 hover:bg-zinc-900 border border-zinc-800 px-3.5 py-2 rounded-xl text-xs sm:text-sm text-zinc-300 transition cursor-pointer">
-        <span>👥</span>
-        <span>Katılımcı Listesi</span>
-        <span id="introUserCountBadge" class="px-1.5 py-0.5 rounded-md bg-red-950/80 border border-red-800/70 font-mono-doc text-[11px] text-red-300 font-bold">0</span>
-      </button>
-    </div>
-
-    <!-- Sağ üst ses kontrolü -->
-    <div class="absolute top-4 right-4 z-20">
-      <button onclick="toggleAudio()" class="flex items-center gap-1.5 bg-zinc-950/90 hover:bg-zinc-900 border border-zinc-800 px-3.5 py-2 rounded-xl text-xs sm:text-sm text-zinc-300 transition cursor-pointer">
-        <span id="introAudioIcon">🔇</span>
-        <span id="introAudioLabel">Gerilim Sesi</span>
-      </button>
-    </div>
-
+  <!-- ========================================================== -->
+  <!-- 1. KAN LEKELİ SİYAH AÇILIŞ EKRANI (TÜM EKRANLARA TAM SIĞAR) -->
+  <!-- ========================================================== -->
+  <section id="introScreen" class="app-screen-shell relative flex flex-col justify-between overflow-hidden bg-[#050505]">
     <!-- Sol Üst Kan Lekesi SVG -->
-    <svg class="blood-splatter pointer-events-none absolute -top-6 -left-6 w-64 h-64 sm:w-96 sm:h-96 opacity-90" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg class="blood-splatter pointer-events-none absolute -top-6 -left-6 w-52 h-52 sm:w-80 sm:h-80 md:w-96 md:h-96 opacity-90" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M45 12C82 8 118 28 134 58C149 85 129 112 152 135C172 155 208 148 214 176C219 201 182 212 162 204C138 194 128 168 104 174C82 180 86 218 65 226C44 234 26 205 18 184C8 156 -8 124 2 92C11 63 14 16 45 12Z" fill="#7f1d1d"/>
       <path d="M58 24C88 21 112 38 122 62C132 84 114 106 132 126C148 143 178 138 182 160C186 179 156 186 140 179C120 171 112 149 92 154C74 159 77 189 60 195C43 201 29 178 23 161C15 138 4 112 12 86C19 63 32 27 58 24Z" fill="#991b1b"/>
       <circle cx="238" cy="112" r="11" fill="#991b1b"/>
@@ -88,7 +30,7 @@
     </svg>
 
     <!-- Sağ Alt Kan Lekesi SVG -->
-    <svg class="blood-splatter pointer-events-none absolute -bottom-10 -right-8 w-72 h-72 sm:w-[26rem] sm:h-[26rem] opacity-85 rotate-180" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg class="blood-splatter pointer-events-none absolute -bottom-10 -right-8 w-56 h-56 sm:w-96 sm:h-96 md:w-[26rem] md:h-[26rem] opacity-85 rotate-180" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M55 18C98 12 138 35 156 70C173 102 150 134 176 160C199 183 240 175 247 208C253 236 210 249 187 240C160 229 148 198 120 205C95 212 99 256 75 265C51 274 30 241 21 216C10 184 -9 146 3 109C14 75 18 23 55 18Z" fill="#450a0a"/>
       <path d="M68 32C102 28 130 48 142 76C153 101 133 127 153 150C171 170 205 164 210 190C214 212 180 220 162 212C139 203 130 177 107 183C86 189 89 224 70 231C51 238 35 211 28 191C19 164 6 134 15 104C23 77 38 35 68 32Z" fill="#881313"/>
       <circle cx="272" cy="134" r="14" fill="#7f1d1d"/>
@@ -97,672 +39,746 @@
     </svg>
 
     <!-- Merkez Kırmızı Işık Halesi -->
-    <div class="pointer-events-none absolute w-80 h-80 sm:w-[28rem] sm:h-[28rem] bg-red-950/25 rounded-full blur-3xl"></div>
-
-    <!-- Açılış İçeriği -->
-    <div class="relative z-10 max-w-2xl w-full text-center flex flex-col items-center">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-red-900/70 bg-red-950/30 text-red-400 font-mono-doc text-xs sm:text-sm tracking-widest uppercase mb-5">
-        <span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
-        GÖLGEKAPI HASTANESİ • DOSYA 001
-      </div>
-
-      <h1 class="font-typewriter text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-tight drop-shadow-[0_4px_24px_rgba(220,38,38,0.45)] mb-4">
-        HEMŞİRELİKTE İŞ DOYUMUNU <span class="text-red-600 underline decoration-red-800/80 decoration-4 underline-offset-8">KİM ÖLDÜRDÜ?</span>
-      </h1>
-
-      <!-- Nabız / EKG Çizgisi -->
-      <div class="w-full max-w-md my-3 opacity-85">
-        <svg viewBox="0 0 500 60" class="w-full h-12" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0 32 H150 L165 32 L175 18 L185 44 L198 6 L212 54 L224 26 L236 32 H330 L345 24 L355 38 L365 32 H500"
-                stroke="#3f1111" stroke-width="2" />
-          <path class="ecg-path" d="M0 32 H150 L165 32 L175 18 L185 44 L198 6 L212 54 L224 26 L236 32 H330 L345 24 L355 38 L365 32 H500"
-                stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </div>
-
-      <!-- Dedektif Adı Girişi + Başlat Butonu -->
-      <form onsubmit="handleStartSubmit(event)" class="w-full max-w-md mt-2 flex flex-col gap-3">
-        <input type="text" id="startDetectiveName" maxlength="24" required
-          placeholder="Dedektif / Katılımcı Adını Gir..."
-          class="w-full px-4 py-3.5 rounded-xl bg-zinc-950/95 border border-zinc-800 focus:border-red-600 text-center text-white placeholder-zinc-500 font-mono-doc text-sm sm:text-base focus:outline-none transition" />
-
-        <button type="submit"
-          class="group w-full inline-flex items-center justify-center gap-3 px-8 py-4 bg-red-700 hover:bg-red-600 active:scale-[0.98] text-white font-bold text-base sm:text-lg tracking-wider uppercase rounded-xl shadow-[0_0_35px_rgba(220,38,38,0.45)] border border-red-500/60 transition-all duration-200 cursor-pointer">
-          <span>SORUŞTURMAYI BAŞLAT</span>
-          <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-          </svg>
-        </button>
-      </form>
-
-      <p class="mt-5 text-xs font-mono-doc text-zinc-500 tracking-wide">
-        Kanıtları çapraz doğrula • Şifreli kilidi çöz • Yanlış karar süre cezası ekler
-      </p>
+    <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+      <div class="w-72 h-72 sm:w-[26rem] sm:h-[26rem] bg-red-950/25 rounded-full blur-3xl"></div>
     </div>
+
+    <!-- Üst Kontrol Satırı (Çakışmasız Esnek Başlık) -->
+    <div class="relative z-20 w-full flex items-center justify-between gap-2 px-3.5 sm:px-5 pt-3 pb-1 shrink-0">
+      <button type="button" onclick="openUserListModal()"
+        class="flex items-center gap-2 bg-zinc-950/90 hover:bg-zinc-900 border border-zinc-800 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm text-zinc-200 transition cursor-pointer">
+        <span>👥</span>
+        <span>Katılımcı Listesi</span>
+        <span id="introUserCountBadge" class="px-1.5 py-0.5 rounded-md bg-red-950/90 border border-red-800/80 font-mono-doc text-[11px] text-red-300 font-bold">0</span>
+      </button>
+
+      <button type="button" onclick="toggleAudio()"
+        class="flex items-center gap-1.5 bg-zinc-950/90 hover:bg-zinc-900 border border-zinc-800 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm text-zinc-300 transition cursor-pointer">
+        <span id="introAudioIcon">🔇</span>
+        <span id="introAudioLabel">Gerilim Sesi</span>
+      </button>
+    </div>
+
+    <!-- Otomatik Ölçeklenen Orta Sahne -->
+    <div id="introFitStage" class="relative z-10 flex-1 min-h-0 w-full flex items-center justify-center px-4 py-2 overflow-hidden">
+      <div id="introScaleBox" class="max-w-2xl w-full text-center flex flex-col items-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-red-900/70 bg-red-950/30 text-red-400 font-mono-doc text-xs sm:text-sm tracking-widest uppercase mb-4">
+          <span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
+          GÖLGEKAPI HASTANESİ • DOSYA 001
+        </div>
+
+        <h1 class="font-typewriter text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-tight drop-shadow-[0_4px_24px_rgba(220,38,38,0.45)] mb-3">
+          HEMŞİRELİKTE İŞ DOYUMUNU <span class="text-red-600 underline decoration-red-800/80 decoration-4 underline-offset-8">KİM ÖLDÜRDÜ?</span>
+        </h1>
+
+        <!-- Nabız / EKG Çizgisi -->
+        <div class="w-full max-w-md my-2 opacity-85">
+          <svg viewBox="0 0 500 60" class="w-full h-11" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 32 H150 L165 32 L175 18 L185 44 L198 6 L212 54 L224 26 L236 32 H330 L345 24 L355 38 L365 32 H500"
+                  stroke="#3f1111" stroke-width="2" />
+            <path class="ecg-path" d="M0 32 H150 L165 32 L175 18 L185 44 L198 6 L212 54 L224 26 L236 32 H330 L345 24 L355 38 L365 32 H500"
+                  stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <!-- Dedektif Adı Girişi + Başlat Butonu -->
+        <form onsubmit="handleStartSubmit(event)" class="w-full max-w-md mt-1.5 flex flex-col gap-2.5">
+          <input type="text" id="startDetectiveName" maxlength="24" required
+            placeholder="Dedektif / Katılımcı Adını Gir..."
+            class="w-full px-4 py-3 rounded-xl bg-zinc-950/95 border border-zinc-800 focus:border-red-600 text-center text-white placeholder-zinc-500 font-mono-doc text-base focus:outline-none transition" />
+
+          <button type="submit"
+            class="group w-full inline-flex items-center justify-center gap-3 px-6 py-3.5 bg-red-700 hover:bg-red-600 active:scale-[0.98] text-white font-bold text-base sm:text-lg tracking-wider uppercase rounded-xl shadow-[0_0_35px_rgba(220,38,38,0.45)] border border-red-500/60 transition-all duration-200 cursor-pointer">
+            <span>SORUŞTURMAYI BAŞLAT</span>
+            <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+            </svg>
+          </button>
+        </form>
+
+        <!-- Canlı Oyuncu Listesi Hızlı Erişim Butonu -->
+        <button type="button" onclick="openUserListModal()"
+          class="mt-3.5 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-950/90 hover:bg-zinc-900 border border-zinc-800/90 hover:border-red-800/70 font-mono-doc text-xs text-zinc-300 transition cursor-pointer">
+          <span>📋 Oyunu Oynayanlar &amp; Skor Tablosu</span>
+          <span class="px-1.5 py-0.5 rounded bg-red-950 border border-red-800/70 text-red-300 font-bold" id="introBottomUserCountBadge">0</span>
+        </button>
+
+        <p class="mt-3 text-[11px] sm:text-xs font-mono-doc text-zinc-500 tracking-wide">
+          Kanıtları çapraz doğrula • Şifreli kilidi çöz • Yanlış karar süre cezası ekler
+        </p>
+      </div>
+    </div>
+
+    <div class="h-1 shrink-0"></div>
   </section>
 
-  <!-- 2. SORUŞTURMA ANA ALANI -->
-  <main id="investigationScreen" class="hidden max-w-4xl mx-auto px-4 pt-5 pb-20">
-    <!-- DOSYA SEKMELERİ -->
-    <nav aria-label="Soruşturma Dosyaları" class="grid grid-cols-5 gap-1.5 sm:gap-2.5 mb-6">
-      <button onclick="openTab(1)" id="tabBtn1" class="tab-btn active flex flex-col items-center justify-center py-2.5 px-1 sm:px-3 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 font-mono-doc cursor-pointer">
-        <span class="text-[10px] sm:text-xs opacity-75">DOSYA</span>
-        <span class="text-sm sm:text-lg font-bold">01</span>
-      </button>
-      <button onclick="openTab(2)" id="tabBtn2" class="tab-btn flex flex-col items-center justify-center py-2.5 px-1 sm:px-3 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 font-mono-doc cursor-pointer">
-        <span class="text-[10px] sm:text-xs opacity-75">DOSYA</span>
-        <span class="text-sm sm:text-lg font-bold">02</span>
-      </button>
-      <button onclick="openTab(3)" id="tabBtn3" class="tab-btn flex flex-col items-center justify-center py-2.5 px-1 sm:px-3 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 font-mono-doc cursor-pointer">
-        <span class="text-[10px] sm:text-xs opacity-75">DOSYA</span>
-        <span class="text-sm sm:text-lg font-bold">03</span>
-      </button>
-      <button onclick="openTab(4)" id="tabBtn4" class="tab-btn flex flex-col items-center justify-center py-2.5 px-1 sm:px-3 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 font-mono-doc cursor-pointer">
-        <span class="text-[10px] sm:text-xs opacity-75">KİLİT</span>
-        <span class="text-sm sm:text-lg font-bold">04</span>
-      </button>
-      <button onclick="openTab(5)" id="tabBtn5" class="tab-btn flex flex-col items-center justify-center py-2.5 px-1 sm:px-3 rounded-xl bg-zinc-900 border border-zinc-800/80 text-zinc-500 font-mono-doc cursor-pointer">
-        <span class="text-[10px] sm:text-xs opacity-85" id="tab5LockIcon">🔒 HÜKÜM</span>
-        <span class="text-sm sm:text-lg font-bold">05</span>
-      </button>
-    </nav>
+  <!-- ========================================================== -->
+  <!-- 2. SORUŞTURMA EKRANI ÇERÇEVESİ (ÜST BAR + OTOMATİK SIĞAN SAHNE) -->
+  <!-- ========================================================== -->
+  <div id="gameShell" class="hidden app-screen-shell flex flex-col bg-[#050505]">
+    <!-- ÜST KONTROL ÇUBUĞU -->
+    <header id="topBar" class="shrink-0 z-30 bg-[#050505]/95 backdrop-blur-md border-b border-zinc-800/90 px-3 sm:px-4 py-2.5">
+      <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse shrink-0"></span>
+          <div class="truncate">
+            <span class="font-mono-doc text-xs sm:text-sm tracking-wider text-zinc-400 uppercase">
+              DOSYA <span class="text-red-500 font-bold">#001</span>
+            </span>
+            <span id="activeDetectiveBadge" class="ml-2 text-xs font-mono-doc text-zinc-500 hidden sm:inline"></span>
+          </div>
+        </div>
 
-    <!-- ========================================================== -->
-    <!-- DOSYA 01: OLAY YERİ & İSTİFA NOTU (UV MOR IŞIK TARAYICI)    -->
-    <!-- ========================================================== -->
-    <article id="file1" class="file-panel bg-[#0d0d10] border border-zinc-800/90 rounded-2xl p-5 sm:p-8 shadow-2xl">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-4 mb-6">
-        <div>
-          <span class="font-mono-doc text-xs text-red-500 uppercase tracking-widest">OLAY YERİ BULGUSU • DAHİLİYE SERVİSİ</span>
-          <h2 class="font-typewriter text-xl sm:text-2xl text-white mt-1">DOSYA 01: OLAY YERİ &amp; İSTİFA NOTU</h2>
-        </div>
-        <span class="px-3 py-1 rounded-md bg-red-950/60 border border-red-800/60 font-mono-doc text-xs text-red-300">
-          KANIT #01
-        </span>
-      </div>
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <!-- Ceza Bildirim Alanı -->
+          <div id="penaltyIndicator" class="hidden font-mono-doc text-xs sm:text-sm font-bold text-red-500"></div>
 
-      <!-- Kısa Olay Yeri Özeti -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6 font-mono-doc">
-        <div class="bg-zinc-950 border border-zinc-800/90 rounded-xl p-3.5">
-          <div class="text-[11px] text-zinc-500 uppercase">VAKA</div>
-          <div class="text-sm sm:text-base font-bold text-white mt-0.5">Buse Hemşire İstifası</div>
-        </div>
-        <div class="bg-zinc-950 border border-zinc-800/90 rounded-xl p-3.5">
-          <div class="text-[11px] text-zinc-500 uppercase">TERK SAATİ</div>
-          <div class="text-sm sm:text-base font-bold text-red-400 mt-0.5">03:40 • Gece Vardiyası</div>
-        </div>
-        <div class="bg-zinc-950 border border-zinc-800/90 rounded-xl p-3.5">
-          <div class="text-[11px] text-zinc-500 uppercase">MASADAKİ NESNE</div>
-          <div class="text-sm sm:text-base font-bold text-white mt-0.5">İmzalı İstifa + Kimlik</div>
-        </div>
-      </div>
+          <!-- Ortak Katılımcı / Skor Listesi Butonu -->
+          <button type="button" onclick="openUserListModal()" aria-label="Ortak Katılımcı ve Skor Listesi"
+            class="flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-zinc-200 transition cursor-pointer">
+            <span>👥</span>
+            <span class="hidden sm:inline">Oyuncular</span>
+            <span id="topUserCountBadge" class="px-1.5 py-0.2 rounded bg-red-950/80 border border-red-800/70 font-mono-doc text-[11px] text-red-300">0</span>
+          </button>
 
-      <!-- Buse Hemşire'nin İstifa Notu + UV Mor Işık Alanı -->
-      <div id="uvNoteCard" class="relative bg-[#151413] border border-stone-700/80 rounded-2xl p-5 sm:p-7 transition-all duration-300">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <span class="text-xs font-mono-doc text-stone-400 uppercase tracking-wider">
-            BUSE HEMŞİRE'NİN EL YAZISI NOTU
-          </span>
-          <button type="button" id="uvToggleBtn" onclick="toggleUVLight()"
-            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-violet-950/80 hover:bg-violet-900/90 border border-violet-600/70 text-violet-200 font-mono-doc text-xs sm:text-sm font-bold transition cursor-pointer shadow-[0_0_15px_rgba(139,92,246,0.25)]">
-            <span>🔦</span>
-            <span id="uvBtnText">Mor Işık (UV) Tarayıcıyı Aç</span>
+          <!-- Süre Sayacı -->
+          <div class="flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 px-2.5 sm:px-3 py-1.5 rounded-lg">
+            <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span id="timerDisplay" class="font-mono-doc text-sm sm:text-base font-bold text-zinc-100 tracking-wider">00:00</span>
+          </div>
+
+          <!-- Ses Aç/Kapat -->
+          <button id="audioToggleBtn" onclick="toggleAudio()" aria-label="Sesi Aç veya Kapat"
+            class="flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-zinc-200 transition cursor-pointer">
+            <span id="audioIcon">🔊</span>
+            <span id="audioLabel" class="hidden sm:inline">Ses Açık</span>
           </button>
         </div>
-
-        <blockquote class="font-typewriter text-lg sm:text-2xl text-stone-100 leading-relaxed mb-5">
-          “Saat 03:40... 14 dosya, tek imza. Sesimi duyan olmadı. Artık nefes alamıyorum.”
-        </blockquote>
-
-        <!-- Gizli UV Damga Satırı -->
-        <div class="pt-3 border-t border-dashed border-stone-700/70">
-          <div class="text-[11px] font-mono-doc text-zinc-500 uppercase mb-1">
-            [ALT KATMAN DİJİTAL İZ — YALNIZCA UV IŞIKTA GÖRÜNÜR]
-          </div>
-          <div id="uvHiddenStamp" class="uv-hidden-ink font-mono-doc text-xs sm:text-sm font-bold tracking-wide">
-            ÇİZELGE REVİZYON KODU: #SNM-04 (Onay: 23:15 - 2 kişi eksik gösterildi)
-          </div>
-        </div>
       </div>
+    </header>
 
-      <div class="mt-7 flex justify-end">
-        <button onclick="openTab(2)" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-sm sm:text-base transition cursor-pointer">
-          <span>Dosya 02: İfade Tutanakları</span>
-          <span>→</span>
-        </button>
-      </div>
-    </article>
-
-    <!-- ========================================================== -->
-    <!-- DOSYA 02: İFADE TUTANAKLARI (5 ŞÜPHELİ - ÇELİŞKİLİ BEYAN)  -->
-    <!-- ========================================================== -->
-    <article id="file2" class="file-panel hidden bg-[#0d0d10] border border-zinc-800/90 rounded-2xl p-5 sm:p-8 shadow-2xl">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-4 mb-6">
-        <div>
-          <span class="font-mono-doc text-xs text-red-500 uppercase tracking-widest">ÇAPRAZ SORGULAMA • 5 ŞÜPHELİ</span>
-          <h2 class="font-typewriter text-xl sm:text-2xl text-white mt-1">DOSYA 02: İFADE TUTANAKLARI</h2>
-        </div>
-        <span class="px-3 py-1 rounded-md bg-zinc-900 border border-zinc-700 font-mono-doc text-xs text-zinc-300">
-          BEYANLARI LOGLARLA KARŞILAŞTIR
-        </span>
-      </div>
-
-      <div class="space-y-3">
-        <!-- Senem -->
-        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-white text-base">Senem</span>
-              <span class="text-xs font-mono-doc px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-400">Sorumlu Hemşire</span>
-            </div>
-            <p class="font-mono-doc text-sm text-zinc-200 mt-1.5">
-              “Listede 3 hemşire görünüyordu, servis normal kapasitedeydi.”
-            </p>
-          </div>
-        </div>
-
-        <!-- Erdoğan -->
-        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-white text-base">Erdoğan</span>
-              <span class="text-xs font-mono-doc px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-400">Gece Nöbetçi Hekimi</span>
-            </div>
-            <p class="font-mono-doc text-sm text-zinc-200 mt-1.5">
-              “Gece 01:10'da 6 acil order girdim ama servis düzeni benim sorumluluğumda değil.”
-            </p>
-          </div>
-        </div>
-
-        <!-- Batuhan -->
-        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-white text-base">Batuhan</span>
-              <span class="text-xs font-mono-doc px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-400">İdari Mali İşler</span>
-            </div>
-            <p class="font-mono-doc text-sm text-zinc-200 mt-1.5">
-              “Ek ödeme kesintisi tüm hastaneye uygulandı, sadece Buse'ye özel değil.”
-            </p>
-          </div>
-        </div>
-
-        <!-- Mustafacan -->
-        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-white text-base">Mustafacan</span>
-              <span class="text-xs font-mono-doc px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-400">Eğitim ve Kalite Hemşiresi</span>
-            </div>
-            <p class="font-mono-doc text-sm text-zinc-200 mt-1.5">
-              “Saat 02:45'te kalite denetim formlarını istedim, evrakları eksikti.”
-            </p>
-          </div>
-        </div>
-
-        <!-- Enes -->
-        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-white text-base">Enes</span>
-              <span class="text-xs font-mono-doc px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-400">Kıdemli Servis Hemşiresi</span>
-            </div>
-            <p class="font-mono-doc text-sm text-zinc-200 mt-1.5">
-              “20:00'de nöbetimi devrettim, gece listesinde kimin kaldığını sorumlu hemşire ayarlar.”
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div class="mt-7 flex items-center justify-between">
-        <button onclick="openTab(1)" class="px-4 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-sm sm:text-base transition cursor-pointer">
-          ← Dosya 01
-        </button>
-        <button onclick="openTab(3)" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-sm sm:text-base transition cursor-pointer">
-          <span>Dosya 03: Dijital Loglar</span>
-          <span>→</span>
-        </button>
-      </div>
-    </article>
-
-    <!-- ========================================================== -->
-    <!-- DOSYA 03: DİJİTAL KAYITLAR & HBYS LOGLARI (ÇAPRAZ KONTROL)  -->
-    <!-- ========================================================== -->
-    <article id="file3" class="file-panel hidden bg-[#0d0d10] border border-zinc-800/90 rounded-2xl p-5 sm:p-8 shadow-2xl">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-4 mb-5">
-        <div>
-          <span class="font-mono-doc text-xs text-red-500 uppercase tracking-widest">HBYS &amp; KARTLI GEÇİŞ SİSTEMİ</span>
-          <h2 class="font-typewriter text-xl sm:text-2xl text-white mt-1">DOSYA 03: DİJİTAL KAYITLAR &amp; LOGLAR</h2>
-        </div>
-        <span id="markedLogCounter" class="px-3 py-1 rounded-md bg-zinc-900 border border-zinc-700 font-mono-doc text-xs text-amber-400">
-          İŞARETLİ KANIT: 0 / 3
-        </span>
-      </div>
-
-      <p class="text-xs sm:text-sm text-zinc-400 mb-4 font-mono-doc">
-        İfadelerle çelişen kritik log satırlarını işaretle (En fazla 3 satır seçebilirsin):
-      </p>
-
-      <!-- Log Tablosu -->
-      <div class="space-y-2.5" id="logTableContainer">
-        <!-- Log 1: 20:00 -->
-        <div onclick="toggleLogMark(1, this)" class="log-row cursor-pointer bg-zinc-950 hover:bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5 sm:p-4 transition flex items-start justify-between gap-3">
-          <div class="flex items-start gap-3">
-            <span class="font-mono-doc text-xs sm:text-sm font-bold text-red-400 bg-red-950/50 border border-red-900/60 px-2.5 py-1 rounded shrink-0">
-              20:00
-            </span>
-            <div>
-              <div class="text-xs font-mono-doc text-zinc-500">KARTLI GEÇİŞ &amp; MESAI SİSTEMİ</div>
-              <div class="text-sm sm:text-base text-zinc-200 font-mono-doc mt-0.5">
-                Enes çıkış kartı bastı. Serviste yalnızca <strong class="text-white">Buse Hemşire</strong> girişli görünüyor (14 yatak dolu).
-              </div>
-            </div>
-          </div>
-          <span class="mark-pill shrink-0 text-xs font-mono-doc px-2.5 py-1 rounded border border-zinc-700 text-zinc-400">
-            İşaretle
-          </span>
-        </div>
-
-        <!-- Log 2: 21:40 (Batuhan dikkat dağıtıcı) -->
-        <div onclick="toggleLogMark(2, this)" class="log-row cursor-pointer bg-zinc-950 hover:bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5 sm:p-4 transition flex items-start justify-between gap-3">
-          <div class="flex items-start gap-3">
-            <span class="font-mono-doc text-xs sm:text-sm font-bold text-zinc-300 bg-zinc-900 border border-zinc-700 px-2.5 py-1 rounded shrink-0">
-              21:40
-            </span>
-            <div>
-              <div class="text-xs font-mono-doc text-zinc-500">KURUMSAL E-POSTA SUNUCUSU</div>
-              <div class="text-sm sm:text-base text-zinc-200 font-mono-doc mt-0.5">
-                Batuhan (Mali İşler) toplu duyuru gönderdi: <em>"Bu ay nöbet teşvik katsayısı %12 düşürüldü."</em>
-              </div>
-            </div>
-          </div>
-          <span class="mark-pill shrink-0 text-xs font-mono-doc px-2.5 py-1 rounded border border-zinc-700 text-zinc-400">
-            İşaretle
-          </span>
-        </div>
-
-        <!-- Log 3: 23:15 (Senem kritik gizli log) -->
-        <div onclick="toggleLogMark(3, this)" class="log-row cursor-pointer bg-zinc-950 hover:bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5 sm:p-4 transition flex items-start justify-between gap-3">
-          <div class="flex items-start gap-3">
-            <span class="font-mono-doc text-xs sm:text-sm font-bold text-red-400 bg-red-950/50 border border-red-900/60 px-2.5 py-1 rounded shrink-0">
-              23:15
-            </span>
-            <div>
-              <div class="text-xs font-mono-doc text-zinc-500">HBYS PERSONEL MODÜLÜ • KULLANICI: #SNM-04 (SENEM)</div>
-              <div class="text-sm sm:text-base text-zinc-200 font-mono-doc mt-0.5">
-                2 hemşire sistemde <strong class="text-white">"Eğitimde"</strong> gösterilerek hayalet kayıt açıldı; yerlerine takviye atanmadı.
-              </div>
-            </div>
-          </div>
-          <span class="mark-pill shrink-0 text-xs font-mono-doc px-2.5 py-1 rounded border border-zinc-700 text-zinc-400">
-            İşaretle
-          </span>
-        </div>
-
-        <!-- Log 4: 01:10 (Erdoğan dikkat dağıtıcı) -->
-        <div onclick="toggleLogMark(4, this)" class="log-row cursor-pointer bg-zinc-950 hover:bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5 sm:p-4 transition flex items-start justify-between gap-3">
-          <div class="flex items-start gap-3">
-            <span class="font-mono-doc text-xs sm:text-sm font-bold text-zinc-300 bg-zinc-900 border border-zinc-700 px-2.5 py-1 rounded shrink-0">
-              01:10
-            </span>
-            <div>
-              <div class="text-xs font-mono-doc text-zinc-500">HBYS HEKİM ORDER LOGU</div>
-              <div class="text-sm sm:text-base text-zinc-200 font-mono-doc mt-0.5">
-                Dr. Erdoğan 6 hastaya eşzamanlı IV tedavi order'ı girdi. Buse tüm order'ları eksiksiz uyguladı.
-              </div>
-            </div>
-          </div>
-          <span class="mark-pill shrink-0 text-xs font-mono-doc px-2.5 py-1 rounded border border-zinc-700 text-zinc-400">
-            İşaretle
-          </span>
-        </div>
-
-        <!-- Log 5: 02:45 (Mustafacan dikkat dağıtıcı) -->
-        <div onclick="toggleLogMark(5, this)" class="log-row cursor-pointer bg-zinc-950 hover:bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5 sm:p-4 transition flex items-start justify-between gap-3">
-          <div class="flex items-start gap-3">
-            <span class="font-mono-doc text-xs sm:text-sm font-bold text-zinc-300 bg-zinc-900 border border-zinc-700 px-2.5 py-1 rounded shrink-0">
-              02:45
-            </span>
-            <div>
-              <div class="text-xs font-mono-doc text-zinc-500">KALİTE &amp; DENETİM PORTALI</div>
-              <div class="text-sm sm:text-base text-zinc-200 font-mono-doc mt-0.5">
-                Mustafacan gece turunda 14 hastanın bakım planı formunun henüz doldurulmadığını raporladı.
-              </div>
-            </div>
-          </div>
-          <span class="mark-pill shrink-0 text-xs font-mono-doc px-2.5 py-1 rounded border border-zinc-700 text-zinc-400">
-            İşaretle
-          </span>
-        </div>
-
-        <!-- Log 6: 03:40 -->
-        <div onclick="toggleLogMark(6, this)" class="log-row cursor-pointer bg-zinc-950 hover:bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5 sm:p-4 transition flex items-start justify-between gap-3">
-          <div class="flex items-start gap-3">
-            <span class="font-mono-doc text-xs sm:text-sm font-bold text-red-400 bg-red-950/50 border border-red-900/60 px-2.5 py-1 rounded shrink-0">
-              03:40
-            </span>
-            <div>
-              <div class="text-xs font-mono-doc text-zinc-500">ÇİZELGE ARŞİVİ • GEÇMİŞ 4 GÜN</div>
-              <div class="text-sm sm:text-base text-zinc-200 font-mono-doc mt-0.5">
-                Buse Hemşire üst üste 4. gece nöbetinde; oran <strong class="text-white">14 hasta / 1 hemşire</strong> olarak gerçekleşti.
-              </div>
-            </div>
-          </div>
-          <span class="mark-pill shrink-0 text-xs font-mono-doc px-2.5 py-1 rounded border border-zinc-700 text-zinc-400">
-            İşaretle
-          </span>
-        </div>
-      </div>
-
-      <div class="mt-7 flex items-center justify-between">
-        <button onclick="openTab(2)" class="px-4 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-sm sm:text-base transition cursor-pointer">
-          ← Dosya 02
-        </button>
-        <button onclick="openTab(4)" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-red-800 hover:bg-red-700 text-white font-semibold text-sm sm:text-base transition cursor-pointer">
-          <span>Dosya 04: Analiz Kilidi</span>
-          <span>→</span>
-        </button>
-      </div>
-    </article>
-
-    <!-- ========================================================== -->
-    <!-- DOSYA 04: 3 SORULUK ŞİFRE ÇÖZME / ANALİZ KİLİDİ            -->
-    <!-- ========================================================== -->
-    <article id="file4" class="file-panel hidden bg-[#0d0d10] border border-zinc-800/90 rounded-2xl p-5 sm:p-8 shadow-2xl">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-4 mb-6">
-        <div>
-          <span class="font-mono-doc text-xs text-red-500 uppercase tracking-widest">DOSYA 05 ERİŞİM PROTOKOLÜ</span>
-          <h2 class="font-typewriter text-xl sm:text-2xl text-white mt-1">DOSYA 04: KANIT DOĞRULAMA KİLİDİ</h2>
-        </div>
-        <span id="lockStatusBadge" class="px-3 py-1 rounded-md bg-red-950/70 border border-red-800/70 font-mono-doc text-xs text-red-300">
-          🔒 KİLİTLİ (YANLIŞ CEVAP: +15 SN)
-        </span>
-      </div>
-
-      <!-- Kilit Açıldıysa Gösterilecek Alan -->
-      <div id="lockUnlockedBanner" class="hidden bg-emerald-950/40 border border-emerald-600/70 rounded-2xl p-6 text-center mb-4">
-        <div class="font-typewriter text-xl sm:text-2xl text-emerald-400 mb-2">🔓 ANALİZ KİLİDİ AÇILDI</div>
-        <p class="font-mono-doc text-xs sm:text-sm text-zinc-300 mb-5">
-          Tüm çapraz kanıtlar doğrulandı. Nihai hüküm dosyası erişime açıldı.
-        </p>
-        <button onclick="openTab(5)" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-red-700 hover:bg-red-600 text-white font-bold text-sm sm:text-base shadow-[0_0_20px_rgba(220,38,38,0.4)] transition cursor-pointer">
-          <span>DOSYA 05: HÜKÜM EKRANINA GEÇ</span>
-          <span>→</span>
-        </button>
-      </div>
-
-      <!-- 3 Kritik Doğrulama Sorusu -->
-      <form id="lockForm" onsubmit="verifyAnalysisLock(event)" class="space-y-6">
-        <!-- Soru 1 -->
-        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 sm:p-5">
-          <div class="font-mono-doc text-xs text-red-400 uppercase mb-1">SORU 01 / 03</div>
-          <label class="block font-bold text-white text-sm sm:text-base mb-3">
-            O gece serviste aktif çalışan gerçek hemşire sayısı kaçtı?
-          </label>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs sm:text-sm font-mono-doc">
-              <input type="radio" name="q1" value="3" class="accent-red-600" />
-              <span>3 Hemşire (Tam Kadro)</span>
-            </label>
-            <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs sm:text-sm font-mono-doc">
-              <input type="radio" name="q1" value="2" class="accent-red-600" />
-              <span>2 Hemşire (14 Hasta / 2)</span>
-            </label>
-            <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs sm:text-sm font-mono-doc">
-              <input type="radio" name="q1" value="1" class="accent-red-600" />
-              <span>1 Hemşire (14 Hasta / 1)</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- Soru 2 -->
-        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 sm:p-5">
-          <div class="font-mono-doc text-xs text-red-400 uppercase mb-1">SORU 02 / 03</div>
-          <label class="block font-bold text-white text-sm sm:text-base mb-3">
-            HBYS nöbet listesinde saat 23:15'te hayalet personel kaydı açan kullanıcı kodu kime ait?
-          </label>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs sm:text-sm font-mono-doc">
-              <input type="radio" name="q2" value="Batuhan" class="accent-red-600" />
-              <span>Batuhan (#BTH-02)</span>
-            </label>
-            <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs sm:text-sm font-mono-doc">
-              <input type="radio" name="q2" value="Senem" class="accent-red-600" />
-              <span>Senem (#SNM-04)</span>
-            </label>
-            <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs sm:text-sm font-mono-doc">
-              <input type="radio" name="q2" value="Enes" class="accent-red-600" />
-              <span>Enes (#ENS-01)</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- Soru 3 -->
-        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 sm:p-5">
-          <div class="font-mono-doc text-xs text-red-400 uppercase mb-1">SORU 03 / 03</div>
-          <label class="block font-bold text-white text-sm sm:text-base mb-3">
-            Buse Hemşire'nin tükenmişliğini tetikleyen temel kök neden nedir?
-          </label>
-          <div class="grid grid-cols-1 gap-2">
-            <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs sm:text-sm font-mono-doc">
-              <input type="radio" name="q3" value="ek_odeme" class="accent-red-600" />
-              <span>Nöbet teşvik katsayısının %12 düşürülmesi</span>
-            </label>
-            <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs sm:text-sm font-mono-doc">
-              <input type="radio" name="q3" value="asiri_yuk" class="accent-red-600" />
-              <span>Personel açığının gizlenmesi ve 14 hastaya tek başına bakmak</span>
-            </label>
-            <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs sm:text-sm font-mono-doc">
-              <input type="radio" name="q3" value="kalite_form" class="accent-red-600" />
-              <span>Gece 02:45'te bakım planı evraklarının denetlenmesi</span>
-            </label>
-          </div>
-        </div>
-
-        <div id="lockFeedbackBox" class="hidden p-4 rounded-xl border border-red-600/80 bg-red-950/50 text-red-200 font-mono-doc text-xs sm:text-sm"></div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onclick="openTab(3)" class="px-4 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-sm transition cursor-pointer">
-            ← Loglara Dön
+    <!-- OTOMATİK ÖLÇEKLENEN SORUŞTURMA SAHNESİ -->
+    <div id="investigationViewport" class="flex-1 min-h-0 w-full flex flex-col items-center justify-start overflow-hidden md:py-3">
+      <main id="investigationScaleBox" class="w-full max-w-5xl">
+        <!-- DOSYA SEKMELERİ -->
+        <nav aria-label="Soruşturma Dosyaları" class="shrink-0 grid grid-cols-5 gap-1.5 sm:gap-2.5 mb-2.5 sm:mb-4">
+          <button onclick="openTab(1)" id="tabBtn1" class="tab-btn active flex flex-col items-center justify-center py-2 px-1 sm:px-3 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 font-mono-doc cursor-pointer">
+            <span class="text-[10px] sm:text-xs opacity-75">DOSYA</span>
+            <span class="text-sm sm:text-base font-bold">01</span>
           </button>
-          <button type="submit"
-            class="flex-1 sm:flex-initial px-7 py-3.5 rounded-xl bg-red-700 hover:bg-red-600 text-white font-bold text-sm sm:text-base tracking-wider uppercase shadow-[0_0_20px_rgba(220,38,38,0.35)] transition cursor-pointer">
-            ŞİFREYİ DOĞRULA VE DOSYA 05'İ AÇ
+          <button onclick="openTab(2)" id="tabBtn2" class="tab-btn flex flex-col items-center justify-center py-2 px-1 sm:px-3 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 font-mono-doc cursor-pointer">
+            <span class="text-[10px] sm:text-xs opacity-75">DOSYA</span>
+            <span class="text-sm sm:text-base font-bold">02</span>
           </button>
-        </div>
-      </form>
-    </article>
-
-    <!-- ========================================================== -->
-    <!-- DOSYA 05: FİNAL EŞLEŞME & HÜKÜM EKRANI                     -->
-    <!-- ========================================================== -->
-    <article id="file5" class="file-panel hidden bg-[#0d0d10] border border-zinc-800/90 rounded-2xl p-5 sm:p-8 shadow-2xl">
-      <!-- Kilit Uyarısı (DOSYA 04 çözülmeden tıklandıysa) -->
-      <div id="file5LockedGuard" class="text-center py-10 px-4">
-        <div class="text-4xl mb-3">🔒</div>
-        <h2 class="font-typewriter text-xl sm:text-2xl text-white mb-2">DOSYA 05 ERİŞİME KAPALI</h2>
-        <p class="font-mono-doc text-xs sm:text-sm text-zinc-400 max-w-md mx-auto mb-6">
-          Nihai hüküm ekranını açmak için önce <strong>DOSYA 04</strong> üzerindeki 3 kanıt doğrulama sorusunu çözmelisin.
-        </p>
-        <button onclick="openTab(4)" class="px-6 py-3.5 rounded-xl bg-red-700 hover:bg-red-600 text-white font-bold text-sm uppercase tracking-wider transition cursor-pointer">
-          DOSYA 04 KİLİDİNE GİT →
-        </button>
-      </div>
-
-      <!-- Kilit Açıldıktan Sonra Görünen Gerçek Final Ekranı -->
-      <div id="file5UnlockedContent" class="hidden">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-4 mb-6">
-          <div>
-            <span class="font-mono-doc text-xs text-red-500 uppercase tracking-widest">NİHAİ SORUŞTURMA KARARI</span>
-            <h2 class="font-typewriter text-xl sm:text-2xl text-white mt-1">DOSYA 05: FİNAL EŞLEŞME &amp; HÜKÜM</h2>
-          </div>
-          <span class="px-3 py-1 rounded-md bg-red-950/60 border border-red-800/60 font-mono-doc text-xs text-red-300">
-            YANLIŞ HÜKÜM: +20 SN CEZA
-          </span>
-        </div>
-
-        <!-- Seçim Formu -->
-        <div id="decisionForm">
-          <p class="text-xs sm:text-sm font-mono-doc text-zinc-400 mb-6">
-            İkincil semptomlara kanma. İş doyumunu öldüren gerçek <strong class="text-white">Sorumlu Kişi</strong> ve <strong class="text-white">Temel Nedeni</strong> mühürle.
-          </p>
-
-          <!-- 1. Sorumlu Kişi (5 Şüpheli) -->
-          <div class="mb-6">
-            <label class="block font-mono-doc text-xs sm:text-sm text-red-400 uppercase tracking-wider mb-3">
-              1. SORUMLU KİŞİ (5 ŞÜPHELİ)
-            </label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <button type="button" onclick="selectSuspect('Senem', this)" class="choice-btn suspect-btn text-left p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 transition cursor-pointer">
-                <div class="font-bold text-white text-sm sm:text-base">Senem</div>
-                <div class="text-xs text-zinc-400 font-mono-doc">Sorumlu Hemşire</div>
-              </button>
-              <button type="button" onclick="selectSuspect('Erdoğan', this)" class="choice-btn suspect-btn text-left p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 transition cursor-pointer">
-                <div class="font-bold text-white text-sm sm:text-base">Erdoğan</div>
-                <div class="text-xs text-zinc-400 font-mono-doc">Gece Nöbetçi Hekimi</div>
-              </button>
-              <button type="button" onclick="selectSuspect('Batuhan', this)" class="choice-btn suspect-btn text-left p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 transition cursor-pointer">
-                <div class="font-bold text-white text-sm sm:text-base">Batuhan</div>
-                <div class="text-xs text-zinc-400 font-mono-doc">İdari Mali İşler</div>
-              </button>
-              <button type="button" onclick="selectSuspect('Mustafacan', this)" class="choice-btn suspect-btn text-left p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 transition cursor-pointer">
-                <div class="font-bold text-white text-sm sm:text-base">Mustafacan</div>
-                <div class="text-xs text-zinc-400 font-mono-doc">Eğitim ve Kalite Hemşiresi</div>
-              </button>
-              <button type="button" onclick="selectSuspect('Enes', this)" class="choice-btn suspect-btn text-left p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 transition cursor-pointer sm:col-span-2">
-                <div class="font-bold text-white text-sm sm:text-base">Enes</div>
-                <div class="text-xs text-zinc-400 font-mono-doc">Kıdemli Servis Hemşiresi</div>
-              </button>
-            </div>
-          </div>
-
-          <!-- 2. Temel Neden (6 Akademik Kavram) -->
-          <div class="mb-7">
-            <label class="block font-mono-doc text-xs sm:text-sm text-red-400 uppercase tracking-wider mb-3">
-              2. TEMEL KÖK NEDEN (6 KAVRAM)
-            </label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <button type="button" onclick="selectCause('Aşırı İş Yükü', this)" class="choice-btn cause-btn text-left p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 font-semibold text-white text-xs sm:text-sm transition cursor-pointer">
-                Aşırı İş Yükü
-              </button>
-              <button type="button" onclick="selectCause('Ücret ve Ödül Yetersizliği', this)" class="choice-btn cause-btn text-left p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 font-semibold text-white text-xs sm:text-sm transition cursor-pointer">
-                Ücret ve Ödül Yetersizliği
-              </button>
-              <button type="button" onclick="selectCause('Rol Çatışması ve Belirsizliği', this)" class="choice-btn cause-btn text-left p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 font-semibold text-white text-xs sm:text-sm transition cursor-pointer">
-                Rol Çatışması ve Belirsizliği
-              </button>
-              <button type="button" onclick="selectCause('Yönetsel Destek Eksikliği', this)" class="choice-btn cause-btn text-left p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 font-semibold text-white text-xs sm:text-sm transition cursor-pointer">
-                Yönetsel Destek Eksikliği
-              </button>
-              <button type="button" onclick="selectCause('Mesleki Özerklik Kaybı', this)" class="choice-btn cause-btn text-left p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 font-semibold text-white text-xs sm:text-sm transition cursor-pointer">
-                Mesleki Özerklik Kaybı
-              </button>
-              <button type="button" onclick="selectCause('İletişim ve Ekip Çatışması', this)" class="choice-btn cause-btn text-left p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 font-semibold text-white text-xs sm:text-sm transition cursor-pointer">
-                İletişim ve Ekip Çatışması
-              </button>
-            </div>
-          </div>
-
-          <div id="feedbackBox" class="hidden mb-5 p-4 rounded-xl border font-mono-doc text-xs sm:text-sm"></div>
-
-          <button onclick="submitSolution()"
-            class="w-full py-4 px-6 rounded-xl bg-red-700 hover:bg-red-600 active:scale-[0.99] text-white font-bold text-sm sm:text-lg tracking-wider uppercase shadow-[0_0_25px_rgba(220,38,38,0.4)] transition cursor-pointer">
-            DOSYAYI KAPAT VE HÜKMÜ MÜHÜRLE
+          <button onclick="openTab(3)" id="tabBtn3" class="tab-btn flex flex-col items-center justify-center py-2 px-1 sm:px-3 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 font-mono-doc cursor-pointer">
+            <span class="text-[10px] sm:text-xs opacity-75">DOSYA</span>
+            <span class="text-sm sm:text-base font-bold">03</span>
           </button>
-        </div>
+          <button onclick="openTab(4)" id="tabBtn4" class="tab-btn flex flex-col items-center justify-center py-2 px-1 sm:px-3 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 font-mono-doc cursor-pointer">
+            <span class="text-[10px] sm:text-xs opacity-75">KİLİT</span>
+            <span class="text-sm sm:text-base font-bold">04</span>
+          </button>
+          <button onclick="openTab(5)" id="tabBtn5" class="tab-btn flex flex-col items-center justify-center py-2 px-1 sm:px-3 rounded-xl bg-zinc-900 border border-zinc-800/80 text-zinc-500 font-mono-doc cursor-pointer">
+            <span class="text-[10px] sm:text-xs opacity-85" id="tab5LockIcon">🔒 HÜKÜM</span>
+            <span class="text-sm sm:text-base font-bold">05</span>
+          </button>
+        </nav>
 
-        <!-- VAKA ÇÖZÜLDÜ SONUÇ EKRANI -->
-        <div id="solvedContainer" class="hidden">
-          <div class="relative bg-zinc-950 border-2 border-red-600/80 rounded-2xl p-6 sm:p-8 text-center mb-6 overflow-hidden">
-            <!-- Kırmızı VAKA ÇÖZÜLDÜ Mührü -->
-            <div class="inline-block stamp-animate border-4 border-red-600 text-red-500 font-typewriter text-2xl sm:text-4xl font-bold px-6 py-2 rounded-lg tracking-widest uppercase mb-5 shadow-[0_0_25px_rgba(220,38,38,0.3)]">
-              VAKA ÇÖZÜLDÜ
+        <!-- ========================================================== -->
+        <!-- DOSYA 01: OLAY YERİ & İSTİFA NOTU (UV MOR IŞIK TARAYICI)    -->
+        <!-- ========================================================== -->
+        <article id="file1" class="file-panel bg-[#0d0d10] border border-zinc-800/90 rounded-2xl p-4 sm:p-6 shadow-2xl">
+          <div class="file-header shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3 mb-4">
+            <div>
+              <span class="font-mono-doc text-[11px] sm:text-xs text-red-500 uppercase tracking-widest">OLAY YERİ BULGUSU • DAHİLİYE SERVİSİ</span>
+              <h2 class="font-typewriter text-lg sm:text-2xl text-white mt-0.5">DOSYA 01: OLAY YERİ &amp; İSTİFA NOTU</h2>
+            </div>
+            <span class="px-2.5 py-1 rounded-md bg-red-950/60 border border-red-800/60 font-mono-doc text-xs text-red-300">
+              KANIT #01
+            </span>
+          </div>
+
+          <div class="file-scroll-area">
+            <!-- Kısa Olay Yeri Özeti -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4 font-mono-doc">
+              <div class="bg-zinc-950 border border-zinc-800/90 rounded-xl p-3">
+                <div class="text-[11px] text-zinc-500 uppercase">VAKA</div>
+                <div class="text-sm sm:text-base font-bold text-white mt-0.5">Buse Hemşire İstifası</div>
+              </div>
+              <div class="bg-zinc-950 border border-zinc-800/90 rounded-xl p-3">
+                <div class="text-[11px] text-zinc-500 uppercase">TERK SAATİ</div>
+                <div class="text-sm sm:text-base font-bold text-red-400 mt-0.5">03:40 • Gece Vardiyası</div>
+              </div>
+              <div class="bg-zinc-950 border border-zinc-800/90 rounded-xl p-3">
+                <div class="text-[11px] text-zinc-500 uppercase">MASADAKİ NESNE</div>
+                <div class="text-sm sm:text-base font-bold text-white mt-0.5">İmzalı İstifa + Kimlik</div>
+              </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-4 font-mono-doc text-xs sm:text-sm">
-              <span class="px-3.5 py-1.5 rounded-lg bg-red-950/80 border border-red-700 text-red-200 font-bold">
-                SORUMLU: SENEM (#SNM-04)
-              </span>
-              <span class="text-zinc-500 font-bold">+</span>
-              <span class="px-3.5 py-1.5 rounded-lg bg-red-950/80 border border-red-700 text-red-200 font-bold">
-                KÖK NEDEN: AŞIRI İŞ YÜKÜ
+            <!-- Buse Hemşire'nin İstifa Notu + UV Mor Işık Alanı -->
+            <div id="uvNoteCard" class="relative bg-[#151413] border border-stone-700/80 rounded-2xl p-4 sm:p-6 transition-all duration-300">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="text-xs font-mono-doc text-stone-400 uppercase tracking-wider">
+                  BUSE HEMŞİRE'NİN EL YAZISI NOTU
+                </span>
+                <button type="button" id="uvToggleBtn" onclick="toggleUVLight()"
+                  class="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-violet-950/80 hover:bg-violet-900/90 border border-violet-600/70 text-violet-200 font-mono-doc text-xs sm:text-sm font-bold transition cursor-pointer shadow-[0_0_15px_rgba(139,92,246,0.25)]">
+                  <span>🔦</span>
+                  <span id="uvBtnText">Mor Işık (UV) Tarayıcıyı Aç</span>
+                </button>
+              </div>
+
+              <blockquote class="font-typewriter text-base sm:text-2xl text-stone-100 leading-relaxed mb-4">
+                “Saat 03:40... 14 dosya, tek imza. Sesimi duyan olmadı. Artık nefes alamıyorum.”
+              </blockquote>
+
+              <!-- Gizli UV Damga Satırı -->
+              <div class="pt-3 border-t border-dashed border-stone-700/70">
+                <div class="text-[11px] font-mono-doc text-zinc-500 uppercase mb-1">
+                  [ALT KATMAN DİJİTAL İZ — YALNIZCA UV IŞIKTA GÖRÜNÜR]
+                </div>
+                <div id="uvHiddenStamp" class="uv-hidden-ink font-mono-doc text-xs sm:text-sm font-bold tracking-wide">
+                  ÇİZELGE REVİZYON KODU: #SNM-04 (Onay: 23:15 - 2 kişi eksik gösterildi)
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="file-footer mt-5 flex justify-end">
+            <button onclick="openTab(2)" class="inline-flex items-center gap-2 px-5 py-2.5 sm:py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-sm sm:text-base transition cursor-pointer">
+              <span>Dosya 02: İfade Tutanakları</span>
+              <span>→</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- ========================================================== -->
+        <!-- DOSYA 02: İFADE TUTANAKLARI (5 ŞÜPHELİ - ÇELİŞKİLİ BEYAN)  -->
+        <!-- ========================================================== -->
+        <article id="file2" class="file-panel hidden bg-[#0d0d10] border border-zinc-800/90 rounded-2xl p-4 sm:p-6 shadow-2xl">
+          <div class="file-header shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3 mb-4">
+            <div>
+              <span class="font-mono-doc text-[11px] sm:text-xs text-red-500 uppercase tracking-widest">ÇAPRAZ SORGULAMA • 5 ŞÜPHELİ</span>
+              <h2 class="font-typewriter text-lg sm:text-2xl text-white mt-0.5">DOSYA 02: İFADE TUTANAKLARI</h2>
+            </div>
+            <span class="px-2.5 py-1 rounded-md bg-zinc-900 border border-zinc-700 font-mono-doc text-xs text-zinc-300">
+              BEYANLARI LOGLARLA KARŞILAŞTIR
+            </span>
+          </div>
+
+          <div class="file-scroll-area">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              <!-- Senem -->
+              <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-white text-sm sm:text-base">Senem</span>
+                  <span class="text-xs font-mono-doc px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-400">Sorumlu Hemşire</span>
+                </div>
+                <p class="font-mono-doc text-xs sm:text-sm text-zinc-200 mt-1.5">
+                  “Listede 3 hemşire görünüyordu, servis normal kapasitedeydi.”
+                </p>
+              </div>
+
+              <!-- Erdoğan -->
+              <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-white text-sm sm:text-base">Erdoğan</span>
+                  <span class="text-xs font-mono-doc px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-400">Gece Nöbetçi Hekimi</span>
+                </div>
+                <p class="font-mono-doc text-xs sm:text-sm text-zinc-200 mt-1.5">
+                  “Gece 01:10'da 6 acil order girdim ama servis düzeni benim sorumluluğumda değil.”
+                </p>
+              </div>
+
+              <!-- Batuhan -->
+              <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-white text-sm sm:text-base">Batuhan</span>
+                  <span class="text-xs font-mono-doc px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-400">İdari Mali İşler</span>
+                </div>
+                <p class="font-mono-doc text-xs sm:text-sm text-zinc-200 mt-1.5">
+                  “Ek ödeme kesintisi tüm hastaneye uygulandı, sadece Buse'ye özel değil.”
+                </p>
+              </div>
+
+              <!-- Mustafacan -->
+              <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-white text-sm sm:text-base">Mustafacan</span>
+                  <span class="text-xs font-mono-doc px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-400">Eğitim ve Kalite Hemşiresi</span>
+                </div>
+                <p class="font-mono-doc text-xs sm:text-sm text-zinc-200 mt-1.5">
+                  “Saat 02:45'te kalite denetim formlarını istedim, evrakları eksikti.”
+                </p>
+              </div>
+
+              <!-- Enes -->
+              <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 md:col-span-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-white text-sm sm:text-base">Enes</span>
+                  <span class="text-xs font-mono-doc px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-400">Kıdemli Servis Hemşiresi</span>
+                </div>
+                <p class="font-mono-doc text-xs sm:text-sm text-zinc-200 mt-1.5">
+                  “20:00'de nöbetimi devrettim, gece listesinde kimin kaldığını sorumlu hemşire ayarlar.”
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="file-footer mt-5 flex items-center justify-between gap-2">
+            <button onclick="openTab(1)" class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs sm:text-sm transition cursor-pointer">
+              ← Dosya 01
+            </button>
+            <button onclick="openTab(3)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs sm:text-sm transition cursor-pointer">
+              <span>Dosya 03: Dijital Loglar</span>
+              <span>→</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- ========================================================== -->
+        <!-- DOSYA 03: DİJİTAL KAYITLAR & HBYS LOGLARI (ÇAPRAZ KONTROL)  -->
+        <!-- ========================================================== -->
+        <article id="file3" class="file-panel hidden bg-[#0d0d10] border border-zinc-800/90 rounded-2xl p-4 sm:p-6 shadow-2xl">
+          <div class="file-header shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3 mb-3">
+            <div>
+              <span class="font-mono-doc text-[11px] sm:text-xs text-red-500 uppercase tracking-widest">HBYS &amp; KARTLI GEÇİŞ SİSTEMİ</span>
+              <h2 class="font-typewriter text-lg sm:text-2xl text-white mt-0.5">DOSYA 03: DİJİTAL KAYITLAR &amp; LOGLAR</h2>
+            </div>
+            <span id="markedLogCounter" class="px-2.5 py-1 rounded-md bg-zinc-900 border border-zinc-700 font-mono-doc text-xs text-amber-400">
+              İŞARETLİ KANIT: 0 / 3
+            </span>
+          </div>
+
+          <div class="file-scroll-area">
+            <p class="text-xs text-zinc-400 mb-3 font-mono-doc">
+              İfadelerle çelişen kritik log satırlarını işaretle (En fazla 3 satır seçebilirsin):
+            </p>
+
+            <!-- Log Tablosu -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5" id="logTableContainer">
+              <!-- Log 1: 20:00 -->
+              <div onclick="toggleLogMark(1, this)" class="log-row cursor-pointer bg-zinc-950 hover:bg-zinc-900/90 border border-zinc-800 rounded-xl p-3 transition flex items-start justify-between gap-2.5">
+                <div class="flex items-start gap-2.5">
+                  <span class="font-mono-doc text-xs font-bold text-red-400 bg-red-950/50 border border-red-900/60 px-2 py-0.5 rounded shrink-0">
+                    20:00
+                  </span>
+                  <div>
+                    <div class="text-[11px] font-mono-doc text-zinc-500">KARTLI GEÇİŞ &amp; MESAI SİSTEMİ</div>
+                    <div class="text-xs sm:text-sm text-zinc-200 font-mono-doc mt-0.5">
+                      Enes çıkış kartı bastı. Serviste yalnızca <strong class="text-white">Buse Hemşire</strong> girişli görünüyor (14 yatak dolu).
+                    </div>
+                  </div>
+                </div>
+                <span class="mark-pill shrink-0 text-[11px] font-mono-doc px-2 py-0.5 rounded border border-zinc-700 text-zinc-400">
+                  İşaretle
+                </span>
+              </div>
+
+              <!-- Log 2: 21:40 -->
+              <div onclick="toggleLogMark(2, this)" class="log-row cursor-pointer bg-zinc-950 hover:bg-zinc-900/90 border border-zinc-800 rounded-xl p-3 transition flex items-start justify-between gap-2.5">
+                <div class="flex items-start gap-2.5">
+                  <span class="font-mono-doc text-xs font-bold text-zinc-300 bg-zinc-900 border border-zinc-700 px-2 py-0.5 rounded shrink-0">
+                    21:40
+                  </span>
+                  <div>
+                    <div class="text-[11px] font-mono-doc text-zinc-500">KURUMSAL E-POSTA SUNUCUSU</div>
+                    <div class="text-xs sm:text-sm text-zinc-200 font-mono-doc mt-0.5">
+                      Batuhan (Mali İşler) toplu duyuru gönderdi: <em>"Bu ay nöbet teşvik katsayısı %12 düşürüldü."</em>
+                    </div>
+                  </div>
+                </div>
+                <span class="mark-pill shrink-0 text-[11px] font-mono-doc px-2 py-0.5 rounded border border-zinc-700 text-zinc-400">
+                  İşaretle
+                </span>
+              </div>
+
+              <!-- Log 3: 23:15 -->
+              <div onclick="toggleLogMark(3, this)" class="log-row cursor-pointer bg-zinc-950 hover:bg-zinc-900/90 border border-zinc-800 rounded-xl p-3 transition flex items-start justify-between gap-2.5">
+                <div class="flex items-start gap-2.5">
+                  <span class="font-mono-doc text-xs font-bold text-red-400 bg-red-950/50 border border-red-900/60 px-2 py-0.5 rounded shrink-0">
+                    23:15
+                  </span>
+                  <div>
+                    <div class="text-[11px] font-mono-doc text-zinc-500">HBYS PERSONEL MODÜLÜ • #SNM-04 (SENEM)</div>
+                    <div class="text-xs sm:text-sm text-zinc-200 font-mono-doc mt-0.5">
+                      2 hemşire sistemde <strong class="text-white">"Eğitimde"</strong> gösterilerek hayalet kayıt açıldı; yerlerine takviye atanmadı.
+                    </div>
+                  </div>
+                </div>
+                <span class="mark-pill shrink-0 text-[11px] font-mono-doc px-2 py-0.5 rounded border border-zinc-700 text-zinc-400">
+                  İşaretle
+                </span>
+              </div>
+
+              <!-- Log 4: 01:10 -->
+              <div onclick="toggleLogMark(4, this)" class="log-row cursor-pointer bg-zinc-950 hover:bg-zinc-900/90 border border-zinc-800 rounded-xl p-3 transition flex items-start justify-between gap-2.5">
+                <div class="flex items-start gap-2.5">
+                  <span class="font-mono-doc text-xs font-bold text-zinc-300 bg-zinc-900 border border-zinc-700 px-2 py-0.5 rounded shrink-0">
+                    01:10
+                  </span>
+                  <div>
+                    <div class="text-[11px] font-mono-doc text-zinc-500">HBYS HEKİM ORDER LOGU</div>
+                    <div class="text-xs sm:text-sm text-zinc-200 font-mono-doc mt-0.5">
+                      Dr. Erdoğan 6 hastaya eşzamanlı IV tedavi order'ı girdi. Buse tüm order'ları eksiksiz uyguladı.
+                    </div>
+                  </div>
+                </div>
+                <span class="mark-pill shrink-0 text-[11px] font-mono-doc px-2 py-0.5 rounded border border-zinc-700 text-zinc-400">
+                  İşaretle
+                </span>
+              </div>
+
+              <!-- Log 5: 02:45 -->
+              <div onclick="toggleLogMark(5, this)" class="log-row cursor-pointer bg-zinc-950 hover:bg-zinc-900/90 border border-zinc-800 rounded-xl p-3 transition flex items-start justify-between gap-2.5">
+                <div class="flex items-start gap-2.5">
+                  <span class="font-mono-doc text-xs font-bold text-zinc-300 bg-zinc-900 border border-zinc-700 px-2 py-0.5 rounded shrink-0">
+                    02:45
+                  </span>
+                  <div>
+                    <div class="text-[11px] font-mono-doc text-zinc-500">KALİTE &amp; DENETİM PORTALI</div>
+                    <div class="text-xs sm:text-sm text-zinc-200 font-mono-doc mt-0.5">
+                      Mustafacan gece turunda 14 hastanın bakım planı formunun henüz doldurulmadığını raporladı.
+                    </div>
+                  </div>
+                </div>
+                <span class="mark-pill shrink-0 text-[11px] font-mono-doc px-2 py-0.5 rounded border border-zinc-700 text-zinc-400">
+                  İşaretle
+                </span>
+              </div>
+
+              <!-- Log 6: 03:40 -->
+              <div onclick="toggleLogMark(6, this)" class="log-row cursor-pointer bg-zinc-950 hover:bg-zinc-900/90 border border-zinc-800 rounded-xl p-3 transition flex items-start justify-between gap-2.5">
+                <div class="flex items-start gap-2.5">
+                  <span class="font-mono-doc text-xs font-bold text-red-400 bg-red-950/50 border border-red-900/60 px-2 py-0.5 rounded shrink-0">
+                    03:40
+                  </span>
+                  <div>
+                    <div class="text-[11px] font-mono-doc text-zinc-500">ÇİZELGE ARŞİVİ • GEÇMİŞ 4 GÜN</div>
+                    <div class="text-xs sm:text-sm text-zinc-200 font-mono-doc mt-0.5">
+                      Buse Hemşire üst üste 4. gece nöbetinde; oran <strong class="text-white">14 hasta / 1 hemşire</strong> olarak gerçekleşti.
+                    </div>
+                  </div>
+                </div>
+                <span class="mark-pill shrink-0 text-[11px] font-mono-doc px-2 py-0.5 rounded border border-zinc-700 text-zinc-400">
+                  İşaretle
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="file-footer mt-5 flex items-center justify-between gap-2">
+            <button onclick="openTab(2)" class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs sm:text-sm transition cursor-pointer">
+              ← Dosya 02
+            </button>
+            <button onclick="openTab(4)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-800 hover:bg-red-700 text-white font-semibold text-xs sm:text-sm transition cursor-pointer">
+              <span>Dosya 04: Analiz Kilidi</span>
+              <span>→</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- ========================================================== -->
+        <!-- DOSYA 04: 3 SORULUK ŞİFRE ÇÖZME / ANALİZ KİLİDİ            -->
+        <!-- ========================================================== -->
+        <article id="file4" class="file-panel hidden bg-[#0d0d10] border border-zinc-800/90 rounded-2xl p-4 sm:p-6 shadow-2xl">
+          <div class="file-header shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3 mb-4">
+            <div>
+              <span class="font-mono-doc text-[11px] sm:text-xs text-red-500 uppercase tracking-widest">DOSYA 05 ERİŞİM PROTOKOLÜ</span>
+              <h2 class="font-typewriter text-lg sm:text-2xl text-white mt-0.5">DOSYA 04: KANIT DOĞRULAMA KİLİDİ</h2>
+            </div>
+            <span id="lockStatusBadge" class="px-2.5 py-1 rounded-md bg-red-950/70 border border-red-800/70 font-mono-doc text-xs text-red-300">
+              🔒 KİLİTLİ (YANLIŞ CEVAP: +15 SN)
+            </span>
+          </div>
+
+          <!-- Kilit Açıldıysa Gösterilecek Alan -->
+          <div id="lockUnlockedBanner" class="hidden bg-emerald-950/40 border border-emerald-600/70 rounded-2xl p-6 text-center my-auto">
+            <div class="font-typewriter text-xl sm:text-2xl text-emerald-400 mb-2">🔓 ANALİZ KİLİDİ AÇILDI</div>
+            <p class="font-mono-doc text-xs sm:text-sm text-zinc-300 mb-5">
+              Tüm çapraz kanıtlar doğrulandı. Nihai hüküm dosyası erişime açıldı.
+            </p>
+            <button onclick="openTab(5)" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-red-700 hover:bg-red-600 text-white font-bold text-sm sm:text-base shadow-[0_0_20px_rgba(220,38,38,0.4)] transition cursor-pointer">
+              <span>DOSYA 05: HÜKÜM EKRANINA GEÇ</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <!-- 3 Kritik Doğrulama Sorusu -->
+          <form id="lockForm" onsubmit="verifyAnalysisLock(event)" class="file-flex-inner">
+            <div class="file-scroll-area space-y-3">
+              <!-- Soru 1 -->
+              <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5">
+                <div class="font-mono-doc text-[11px] text-red-400 uppercase mb-1">SORU 01 / 03</div>
+                <label class="block font-bold text-white text-xs sm:text-sm mb-2">
+                  O gece serviste aktif çalışan gerçek hemşire sayısı kaçtı?
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs font-mono-doc">
+                    <input type="radio" name="q1" value="3" class="accent-red-600" />
+                    <span>3 Hemşire (Tam Kadro)</span>
+                  </label>
+                  <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs font-mono-doc">
+                    <input type="radio" name="q1" value="2" class="accent-red-600" />
+                    <span>2 Hemşire (14 Hasta / 2)</span>
+                  </label>
+                  <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs font-mono-doc">
+                    <input type="radio" name="q1" value="1" class="accent-red-600" />
+                    <span>1 Hemşire (14 Hasta / 1)</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Soru 2 -->
+              <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5">
+                <div class="font-mono-doc text-[11px] text-red-400 uppercase mb-1">SORU 02 / 03</div>
+                <label class="block font-bold text-white text-xs sm:text-sm mb-2">
+                  HBYS nöbet listesinde saat 23:15'te hayalet personel kaydı açan kullanıcı kodu kime ait?
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs font-mono-doc">
+                    <input type="radio" name="q2" value="Batuhan" class="accent-red-600" />
+                    <span>Batuhan (#BTH-02)</span>
+                  </label>
+                  <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs font-mono-doc">
+                    <input type="radio" name="q2" value="Senem" class="accent-red-600" />
+                    <span>Senem (#SNM-04)</span>
+                  </label>
+                  <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs font-mono-doc">
+                    <input type="radio" name="q2" value="Enes" class="accent-red-600" />
+                    <span>Enes (#ENS-01)</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Soru 3 -->
+              <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5">
+                <div class="font-mono-doc text-[11px] text-red-400 uppercase mb-1">SORU 03 / 03</div>
+                <label class="block font-bold text-white text-xs sm:text-sm mb-2">
+                  Buse Hemşire'nin tükenmişliğini tetikleyen temel kök neden nedir?
+                </label>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                  <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs font-mono-doc">
+                    <input type="radio" name="q3" value="ek_odeme" class="accent-red-600 shrink-0" />
+                    <span>Nöbet teşvik katsayısının %12 düşürülmesi</span>
+                  </label>
+                  <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs font-mono-doc">
+                    <input type="radio" name="q3" value="asiri_yuk" class="accent-red-600 shrink-0" />
+                    <span>Personel açığının gizlenmesi ve 14 hastaya tek bakmak</span>
+                  </label>
+                  <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs font-mono-doc">
+                    <input type="radio" name="q3" value="kalite_form" class="accent-red-600 shrink-0" />
+                    <span>Gece 02:45'te bakım planı evraklarının denetlenmesi</span>
+                  </label>
+                </div>
+              </div>
+
+              <div id="lockFeedbackBox" class="hidden p-3 rounded-xl border border-red-600/80 bg-red-950/50 text-red-200 font-mono-doc text-xs"></div>
+            </div>
+
+            <div class="file-footer mt-4 flex flex-wrap items-center justify-between gap-2.5">
+              <button type="button" onclick="openTab(3)" class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs sm:text-sm transition cursor-pointer">
+                ← Loglara Dön
+              </button>
+              <button type="submit"
+                class="flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-red-700 hover:bg-red-600 text-white font-bold text-xs sm:text-sm tracking-wider uppercase shadow-[0_0_20px_rgba(220,38,38,0.35)] transition cursor-pointer">
+                ŞİFREYİ DOĞRULA VE DOSYA 05'İ AÇ
+              </button>
+            </div>
+          </form>
+        </article>
+
+        <!-- ========================================================== -->
+        <!-- DOSYA 05: FİNAL EŞLEŞME & HÜKÜM EKRANI                     -->
+        <!-- ========================================================== -->
+        <article id="file5" class="file-panel hidden bg-[#0d0d10] border border-zinc-800/90 rounded-2xl p-4 sm:p-6 shadow-2xl">
+          <!-- Kilit Uyarısı (DOSYA 04 çözülmeden tıklandıysa) -->
+          <div id="file5LockedGuard" class="text-center py-10 px-4 my-auto">
+            <div class="text-4xl mb-3">🔒</div>
+            <h2 class="font-typewriter text-xl sm:text-2xl text-white mb-2">DOSYA 05 ERİŞİME KAPALI</h2>
+            <p class="font-mono-doc text-xs sm:text-sm text-zinc-400 max-w-md mx-auto mb-6">
+              Nihai hüküm ekranını açmak için önce <strong>DOSYA 04</strong> üzerindeki 3 kanıt doğrulama sorusunu çözmelisin.
+            </p>
+            <button onclick="openTab(4)" class="px-6 py-3.5 rounded-xl bg-red-700 hover:bg-red-600 text-white font-bold text-sm uppercase tracking-wider transition cursor-pointer">
+              DOSYA 04 KİLİDİNE GİT →
+            </button>
+          </div>
+
+          <!-- Kilit Açıldıktan Sonra Görünen Gerçek Final Ekranı -->
+          <div id="file5UnlockedContent" class="hidden file-flex-inner">
+            <div class="file-header shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3 mb-3.5">
+              <div>
+                <span class="font-mono-doc text-[11px] sm:text-xs text-red-500 uppercase tracking-widest">NİHAİ SORUŞTURMA KARARI</span>
+                <h2 class="font-typewriter text-lg sm:text-2xl text-white mt-0.5">DOSYA 05: FİNAL EŞLEŞME &amp; HÜKÜM</h2>
+              </div>
+              <span class="px-2.5 py-1 rounded-md bg-red-950/60 border border-red-800/60 font-mono-doc text-xs text-red-300">
+                YANLIŞ HÜKÜM: +20 SN CEZA
               </span>
             </div>
 
-            <!-- Bilimsel ve Yönetsel Özet -->
-            <div class="bg-zinc-900/80 border border-zinc-800 rounded-xl p-4 sm:p-5 text-left max-w-2xl mx-auto mb-5 space-y-2 text-xs sm:text-sm text-zinc-200">
-              <div class="font-mono-doc text-red-400 uppercase font-bold">BİLİMSEL &amp; YÖNETSEL VAKA ANALİZİ:</div>
-              <p>
-                • <strong>Yapısal İhlal:</strong> Sorumlu Hemşire Senem, HBYS üzerinden 2 personeli eğitimde göstererek gerçek personel açığını gizledi.
-              </p>
-              <p>
-                • <strong>Kritik İş Yükü Oranı:</strong> Tek hemşireye <strong>14 hasta</strong> zimmetlenmesi ve kesintisiz 4 gece nöbeti, güvenli bakım sınırlarını aştı.
-              </p>
-              <p>
-                • <strong>Sonuç:</strong> Ücret veya evrak baskısı ikincil stresörlerdi; Buse Hemşire'nin iş doyumunu doğrudan öldüren temel faktör <strong>Aşırı İş Yükü</strong> ve duygusal tükenme oldu.
-              </p>
-            </div>
+            <!-- Seçim Formu -->
+            <div id="decisionForm" class="file-flex-inner">
+              <div class="file-scroll-area">
+                <p class="text-xs font-mono-doc text-zinc-400 mb-3.5">
+                  İkincil semptomlara kanma. İş doyumunu öldüren gerçek <strong class="text-white">Sorumlu Kişi</strong> ve <strong class="text-white">Temel Nedeni</strong> mühürle.
+                </p>
 
-            <!-- Süre ve Ceza Özeti -->
-            <div class="inline-flex flex-col items-center bg-zinc-900 border border-zinc-700 rounded-xl px-6 py-3">
-              <span class="text-xs font-mono-doc text-zinc-400 uppercase">TOPLAM ÇÖZÜM SÜREN</span>
-              <span id="finalTimeText" class="font-mono-doc text-2xl sm:text-3xl font-bold text-white mt-0.5">00:00</span>
-              <span id="finalPenaltyNote" class="text-[11px] font-mono-doc text-zinc-400 mt-0.5"></span>
-            </div>
-          </div>
+                <!-- 1. Sorumlu Kişi (5 Şüpheli) -->
+                <div class="mb-4">
+                  <label class="block font-mono-doc text-xs text-red-400 uppercase tracking-wider mb-2">
+                    1. SORUMLU KİŞİ (5 ŞÜPHELİ)
+                  </label>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button type="button" onclick="selectSuspect('Senem', this)" class="choice-btn suspect-btn text-left p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 transition cursor-pointer">
+                      <div class="font-bold text-white text-xs sm:text-sm">Senem</div>
+                      <div class="text-[11px] text-zinc-400 font-mono-doc">Sorumlu Hemşire</div>
+                    </button>
+                    <button type="button" onclick="selectSuspect('Erdoğan', this)" class="choice-btn suspect-btn text-left p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 transition cursor-pointer">
+                      <div class="font-bold text-white text-xs sm:text-sm">Erdoğan</div>
+                      <div class="text-[11px] text-zinc-400 font-mono-doc">Gece Nöbetçi Hekimi</div>
+                    </button>
+                    <button type="button" onclick="selectSuspect('Batuhan', this)" class="choice-btn suspect-btn text-left p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 transition cursor-pointer">
+                      <div class="font-bold text-white text-xs sm:text-sm">Batuhan</div>
+                      <div class="text-[11px] text-zinc-400 font-mono-doc">İdari Mali İşler</div>
+                    </button>
+                    <button type="button" onclick="selectSuspect('Mustafacan', this)" class="choice-btn suspect-btn text-left p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 transition cursor-pointer">
+                      <div class="font-bold text-white text-xs sm:text-sm">Mustafacan</div>
+                      <div class="text-[11px] text-zinc-400 font-mono-doc">Eğitim ve Kalite Hemşiresi</div>
+                    </button>
+                    <button type="button" onclick="selectSuspect('Enes', this)" class="choice-btn suspect-btn text-left p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 transition cursor-pointer sm:col-span-2">
+                      <div class="font-bold text-white text-xs sm:text-sm">Enes</div>
+                      <div class="text-[11px] text-zinc-400 font-mono-doc">Kıdemli Servis Hemşiresi</div>
+                    </button>
+                  </div>
+                </div>
 
-          <!-- Sunum Ortak Katılımcı & Skor Listesi -->
-          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-5 sm:p-6">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-              <h3 class="font-typewriter text-lg sm:text-xl text-white">
-                ORTAK KATILIMCI &amp; SKOR LİSTESİ
-              </h3>
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-mono-doc text-emerald-400">OTOMATİK KAYDEDİLDİ</span>
-                <button type="button" onclick="refreshSharedLeaderboard()" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-mono-doc text-xs text-zinc-300 cursor-pointer transition">
-                  ↻ Yenile
+                <!-- 2. Temel Neden (6 Akademik Kavram) -->
+                <div class="mb-3">
+                  <label class="block font-mono-doc text-xs text-red-400 uppercase tracking-wider mb-2">
+                    2. TEMEL KÖK NEDEN (6 KAVRAM)
+                  </label>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button type="button" onclick="selectCause('Aşırı İş Yükü', this)" class="choice-btn cause-btn text-left p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 font-semibold text-white text-xs sm:text-sm transition cursor-pointer">
+                      Aşırı İş Yükü
+                    </button>
+                    <button type="button" onclick="selectCause('Ücret ve Ödül Yetersizliği', this)" class="choice-btn cause-btn text-left p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 font-semibold text-white text-xs sm:text-sm transition cursor-pointer">
+                      Ücret ve Ödül Yetersizliği
+                    </button>
+                    <button type="button" onclick="selectCause('Rol Çatışması ve Belirsizliği', this)" class="choice-btn cause-btn text-left p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 font-semibold text-white text-xs sm:text-sm transition cursor-pointer">
+                      Rol Çatışması ve Belirsizliği
+                    </button>
+                    <button type="button" onclick="selectCause('Yönetsel Destek Eksikliği', this)" class="choice-btn cause-btn text-left p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 font-semibold text-white text-xs sm:text-sm transition cursor-pointer">
+                      Yönetsel Destek Eksikliği
+                    </button>
+                    <button type="button" onclick="selectCause('Mesleki Özerklik Kaybı', this)" class="choice-btn cause-btn text-left p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 font-semibold text-white text-xs sm:text-sm transition cursor-pointer">
+                      Mesleki Özerklik Kaybı
+                    </button>
+                    <button type="button" onclick="selectCause('İletişim ve Ekip Çatışması', this)" class="choice-btn cause-btn text-left p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-600 font-semibold text-white text-xs sm:text-sm transition cursor-pointer">
+                      İletişim ve Ekip Çatışması
+                    </button>
+                  </div>
+                </div>
+
+                <div id="feedbackBox" class="hidden mb-2 p-3 rounded-xl border font-mono-doc text-xs"></div>
+              </div>
+
+              <div class="file-footer mt-3">
+                <button onclick="submitSolution()"
+                  class="w-full py-3.5 px-6 rounded-xl bg-red-700 hover:bg-red-600 active:scale-[0.99] text-white font-bold text-sm sm:text-base tracking-wider uppercase shadow-[0_0_25px_rgba(220,38,38,0.4)] transition cursor-pointer">
+                  DOSYAYI KAPAT VE HÜKMÜ MÜHÜRLE
                 </button>
               </div>
             </div>
-            <p class="text-xs text-zinc-400 mb-3 font-mono-doc">
-              Vakayı çözenler en düşük toplam süreye (çözüm + cezalar) göre sıralanır; aktif soruşturmadakiler canlı listelenir.
-            </p>
 
-            <!-- Filtre Sekmeleri ve Özet Sayaç -->
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-user-filter="all" onclick="setUserListFilter('all')">Tümü</button>
-                <button type="button" data-user-filter="solved" onclick="setUserListFilter('solved')">Çözenler</button>
-                <button type="button" data-user-filter="investigating" onclick="setUserListFilter('investigating')">Soruşturmada</button>
+            <!-- VAKA ÇÖZÜLDÜ SONUÇ EKRANI -->
+            <div id="solvedContainer" class="hidden file-scroll-area">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <!-- Sol Sütun: Mühür & Vaka Analizi -->
+                <div class="lg:col-span-6 relative bg-zinc-950 border-2 border-red-600/80 rounded-2xl p-4 sm:p-5 text-center overflow-hidden">
+                  <div class="inline-block stamp-animate border-4 border-red-600 text-red-500 font-typewriter text-xl sm:text-3xl font-bold px-5 py-1.5 rounded-lg tracking-widest uppercase mb-3 shadow-[0_0_25px_rgba(220,38,38,0.3)]">
+                    VAKA ÇÖZÜLDÜ
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-center gap-1.5 mb-3 font-mono-doc text-[11px] sm:text-xs">
+                    <span class="px-2.5 py-1 rounded-lg bg-red-950/80 border border-red-700 text-red-200 font-bold">
+                      SORUMLU: SENEM (#SNM-04)
+                    </span>
+                    <span class="text-zinc-500 font-bold">+</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-red-950/80 border border-red-700 text-red-200 font-bold">
+                      KÖK NEDEN: AŞIRI İŞ YÜKÜ
+                    </span>
+                  </div>
+
+                  <div class="bg-zinc-900/80 border border-zinc-800 rounded-xl p-3.5 text-left mb-3.5 space-y-1.5 text-xs text-zinc-200">
+                    <div class="font-mono-doc text-red-400 uppercase font-bold">BİLİMSEL &amp; YÖNETSEL VAKA ANALİZİ:</div>
+                    <p>• <strong>Yapısal İhlal:</strong> Sorumlu Hemşire Senem, HBYS üzerinden 2 personeli eğitimde göstererek gerçek personel açığını gizledi.</p>
+                    <p>• <strong>Kritik İş Yükü Oranı:</strong> Tek hemşireye <strong>14 hasta</strong> zimmetlenmesi ve kesintisiz 4 gece nöbeti, güvenli bakım sınırlarını aştı.</p>
+                    <p>• <strong>Sonuç:</strong> Ücret veya evrak baskısı ikincil stresörlerdi; Buse Hemşire'nin iş doyumunu doğrudan öldüren temel faktör <strong>Aşırı İş Yükü</strong> oldu.</p>
+                  </div>
+
+                  <div class="inline-flex flex-col items-center bg-zinc-900 border border-zinc-700 rounded-xl px-5 py-2.5">
+                    <span class="text-[11px] font-mono-doc text-zinc-400 uppercase">TOPLAM ÇÖZÜM SÜREN</span>
+                    <span id="finalTimeText" class="font-mono-doc text-2xl font-bold text-white mt-0.5">00:00</span>
+                    <span id="finalPenaltyNote" class="text-[11px] font-mono-doc text-zinc-400 mt-0.5"></span>
+                  </div>
+                </div>
+
+                <!-- Sağ Sütun: Canlı Ortak Katılımcı & Skor Listesi -->
+                <div class="lg:col-span-6 bg-zinc-950 border border-zinc-800 rounded-2xl p-4 sm:p-5">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <h3 class="font-typewriter text-base sm:text-lg text-white">
+                      ORTAK KATILIMCI &amp; SKOR LİSTESİ
+                    </h3>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[11px] font-mono-doc text-emerald-400">● CANLI</span>
+                      <button type="button" onclick="refreshSharedLeaderboard()" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-mono-doc text-[11px] text-zinc-300 cursor-pointer transition">
+                        ↻ Yenile
+                      </button>
+                    </div>
+                  </div>
+                  <p class="text-[11px] text-zinc-400 mb-2.5 font-mono-doc">
+                    Tüm telefon ve bilgisayarlardan giren oyuncular ortak listelenir.
+                  </p>
+
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-user-filter="all" onclick="setUserListFilter('all')">Tümü</button>
+                      <button type="button" data-user-filter="solved" onclick="setUserListFilter('solved')">Çözenler</button>
+                      <button type="button" data-user-filter="investigating" onclick="setUserListFilter('investigating')">Soruşturmada</button>
+                    </div>
+                    <span class="js-user-summary-stats font-mono-doc text-[11px] text-zinc-500"></span>
+                  </div>
+
+                  <div id="leaderboardList" class="space-y-2 max-h-56 overflow-y-auto custom-scrollbar pr-1"></div>
+
+                  <div class="mt-4 pt-3 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="resetForNewPlayer()"
+                      class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-600 text-white font-bold text-xs uppercase tracking-wider transition cursor-pointer">
+                      Yeni Oyuncu / Sıfırla
+                    </button>
+                    <a href="./admin.html" class="text-xs font-mono-doc text-zinc-400 hover:text-red-400 transition">
+                      Admin Takip Paneli →
+                    </a>
+                  </div>
+                </div>
               </div>
-              <span class="js-user-summary-stats font-mono-doc text-[11px] text-zinc-500"></span>
-            </div>
-
-            <div id="leaderboardList" class="space-y-2 max-h-96 overflow-y-auto custom-scrollbar pr-1"></div>
-
-            <div class="mt-6 pt-4 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-3">
-              <button onclick="resetForNewPlayer()"
-                class="px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-600 text-white font-bold text-xs sm:text-sm uppercase tracking-wider transition cursor-pointer">
-                Yeni Oyuncu / Sıfırla
-              </button>
-              <a href="./admin.html" class="text-xs font-mono-doc text-zinc-500 hover:text-zinc-300 transition">
-                Admin Takip Paneli →
-              </a>
             </div>
           </div>
-        </div>
-      </div>
-    </article>
-  </main>
+        </article>
+      </main>
+    </div>
+  </div>
 
-  <!-- ORTAK KATILIMCI & SKOR LİSTESİ MODALI (Açılış ve Üst Çubuktan Erişilebilir) -->
+  <!-- ORTAK KATILIMCI & SKOR LİSTESİ MODALI (Her Ekrana Sığan Esnek Pencere) -->
   <div id="userListModal" onclick="if(event.target === this) closeUserListModal()"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="w-full max-w-xl bg-[#0d0d10] border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-2xl">
-      <div class="flex items-start justify-between gap-3 border-b border-zinc-800 pb-3.5 mb-4">
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="w-full max-w-xl max-h-[88dvh] flex flex-col bg-[#0d0d10] border border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-2xl">
+      <div class="shrink-0 flex items-start justify-between gap-3 border-b border-zinc-800 pb-3 mb-3">
         <div>
-          <span class="font-mono-doc text-[11px] text-red-500 uppercase tracking-widest">GÖLGEKAPI HASTANESİ • DOSYA #001</span>
-          <h3 class="font-typewriter text-xl sm:text-2xl text-white mt-0.5">ORTAK KATILIMCI &amp; SKOR LİSTESİ</h3>
+          <span class="font-mono-doc text-[11px] text-red-500 uppercase tracking-widest">GÖLGEKAPI HASTANESİ • CANLI VERİ</span>
+          <h3 class="font-typewriter text-lg sm:text-2xl text-white mt-0.5">ORTAK KATILIMCI &amp; SKOR LİSTESİ</h3>
         </div>
         <button type="button" onclick="closeUserListModal()" aria-label="Kapat"
           class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-mono-doc text-xs text-zinc-300 cursor-pointer transition">
@@ -770,7 +786,7 @@
         </button>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+      <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 mb-3">
         <div class="flex items-center gap-1.5">
           <button type="button" data-user-filter="all" onclick="setUserListFilter('all')">Tümü</button>
           <button type="button" data-user-filter="solved" onclick="setUserListFilter('solved')">Çözenler</button>
@@ -784,11 +800,11 @@
         </div>
       </div>
 
-      <div id="modalUserListContainer" class="space-y-2 max-h-[60vh] overflow-y-auto custom-scrollbar pr-1"></div>
+      <div id="modalUserListContainer" class="flex-1 min-h-0 space-y-2 overflow-y-auto custom-scrollbar pr-1"></div>
 
-      <div class="mt-4 pt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs font-mono-doc text-zinc-500">
+      <div class="shrink-0 mt-3.5 pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2 text-[11px] sm:text-xs font-mono-doc text-zinc-500">
         <span>En düşük toplam süre (süre + ceza) üstte yer alır.</span>
-        <a href="./admin.html" class="text-zinc-400 hover:text-red-400 transition">Admin Paneli →</a>
+        <a href="./admin.html" class="text-zinc-400 hover:text-red-400 whitespace-nowrap transition">Admin Paneli →</a>
       </div>
     </div>
   </div>
@@ -796,6 +812,7 @@
   <!-- MODÜLER OYUN SCRİPTLERİ -->
   <script src="./js/config.js"></script>
   <script src="./js/storage.js"></script>
+  <script src="./js/viewport.js"></script>
   <script src="./js/audio.js"></script>
   <script src="./js/timer.js"></script>
   <script src="./js/leaderboard-ui.js"></script>

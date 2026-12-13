@@ -29,11 +29,15 @@
     const badge = document.getElementById("syncModeBadge");
     if (!badge) return;
 
-    if (window.UserStore.isCloudEnabled()) {
-      badge.textContent = "🟢 Bulut Senkron Aktif (Tüm Cihazlar)";
+    const info = window.UserStore.getSyncModeInfo
+      ? window.UserStore.getSyncModeInfo()
+      : { mode: window.UserStore.isCloudEnabled() ? "cloud" : "local", label: "Canlı Senkron" };
+
+    if (info.mode === "firebase" || info.mode === "cloud") {
+      badge.textContent = "🟢 " + info.label;
       badge.className = "px-3 py-1.5 rounded-lg border border-emerald-700/80 bg-emerald-950/50 font-mono-doc text-xs text-emerald-300";
     } else {
-      badge.textContent = "🟡 Yerel Mod (Bu Tarayıcı)";
+      badge.textContent = "🟡 " + info.label;
       badge.className = "px-3 py-1.5 rounded-lg border border-amber-700/70 bg-amber-950/40 font-mono-doc text-xs text-amber-300";
     }
 
@@ -108,7 +112,7 @@
     if (rows.length === 0) {
       tbody.innerHTML =
         '<tr><td colspan="8" class="py-12 px-4 text-center font-mono-doc text-xs sm:text-sm text-zinc-500">' +
-          "Kriterlere uygun katılımcı kaydı bulunamadı. Oyuncular oyuna giriş yaptığında burada anlık listelenir." +
+          "Henüz katılımcı kaydı bulunmuyor. Telefon veya bilgisayardan oyuna giren herkes burada anlık listelenir." +
         "</td></tr>";
       return;
     }
@@ -139,36 +143,44 @@
       }
 
       const statusBadge = isSolved
-        ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-950/60 border border-emerald-700/70 font-mono-doc text-xs text-emerald-300">✓ Vakayı Çözdü</span>'
-        : '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-950/50 border border-amber-700/60 font-mono-doc text-xs text-amber-300">⏳ ' + esc(u.stageLabel || "Dosya 01") + "</span>";
+        ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-950/60 border border-emerald-700/70 font-mono-doc text-xs text-emerald-300 whitespace-nowrap">✓ Vakayı Çözdü</span>'
+        : '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-950/50 border border-amber-700/60 font-mono-doc text-xs text-amber-300 whitespace-nowrap">⏳ ' + esc(u.stageLabel || "Dosya 01") + "</span>";
 
       const lockInfo = u.lockSolved
         ? '<span class="text-emerald-400">🔓 Kilit Açık</span>'
         : '<span class="text-zinc-500">🔒 Kilitli</span>';
 
       const progressHtml =
-        '<div class="font-mono-doc text-xs space-y-0.5">' +
+        '<div class="font-mono-doc text-xs space-y-0.5 whitespace-nowrap">' +
           "<div>" + lockInfo + "</div>" +
           '<div class="text-zinc-500">İşaretli Log: ' + u.markedLogsCount + "/3</div>" +
         "</div>";
 
+      const shownTime = isSolved
+        ? (u.timeFormatted || window.UserStore.formatTime(u.seconds))
+        : (u.liveTimeFormatted || u.timeFormatted || window.UserStore.formatTime(u.seconds));
+
+      const netSec = isSolved
+        ? u.baseSeconds
+        : Math.max(0, (u.liveSeconds || u.seconds) - u.penalty);
+
       const timeHtml =
-        '<div class="font-mono-doc">' +
+        '<div class="font-mono-doc whitespace-nowrap">' +
           '<div class="font-bold text-sm ' + (isSolved ? "text-white" : "text-zinc-300") + '">' +
-            esc(u.timeFormatted || window.UserStore.formatTime(u.seconds)) +
+            esc(shownTime) +
           "</div>" +
-          '<div class="text-[11px] text-zinc-500">Net: ' + window.UserStore.formatTime(u.baseSeconds) + "</div>" +
+          '<div class="text-[11px] text-zinc-500">Net: ' + window.UserStore.formatTime(netSec) + "</div>" +
         "</div>";
 
       const penaltyHtml = u.penalty > 0
-        ? '<div class="font-mono-doc">' +
+        ? '<div class="font-mono-doc whitespace-nowrap">' +
             '<span class="px-2 py-0.5 rounded bg-red-950/70 border border-red-800/70 text-xs text-red-300 font-bold">+' + u.penalty + " sn</span>" +
             '<div class="text-[11px] text-zinc-500 mt-0.5">' + u.wrongAttempts + " hatalı deneme</div>" +
           "</div>"
-        : '<span class="font-mono-doc text-xs text-emerald-400/90">Kusursuz (0 sn)</span>';
+        : '<span class="font-mono-doc text-xs text-emerald-400/90 whitespace-nowrap">Kusursuz (0 sn)</span>';
 
       const timestampsHtml =
-        '<div class="font-mono-doc text-xs text-zinc-400">' +
+        '<div class="font-mono-doc text-xs text-zinc-400 whitespace-nowrap">' +
           "<div>Giriş: " + formatClockTime(u.startedAt) + "</div>" +
           (isSolved
             ? '<div class="text-emerald-400/90">Bitiş: ' + formatClockTime(u.completedAt) + "</div>"
@@ -177,14 +189,14 @@
 
       return (
         '<tr class="hover:bg-zinc-900/50 transition">' +
-          '<td class="py-3.5 px-4">' + rankHtml + "</td>" +
-          '<td class="py-3.5 px-4 font-semibold text-white">' + esc(u.name) + "</td>" +
-          '<td class="py-3.5 px-4">' + statusBadge + "</td>" +
-          '<td class="py-3.5 px-4">' + progressHtml + "</td>" +
-          '<td class="py-3.5 px-4">' + timeHtml + "</td>" +
-          '<td class="py-3.5 px-4">' + penaltyHtml + "</td>" +
-          '<td class="py-3.5 px-4">' + timestampsHtml + "</td>" +
-          '<td class="py-3.5 px-4 text-right">' +
+          '<td class="py-3 px-3 sm:px-4">' + rankHtml + "</td>" +
+          '<td class="py-3 px-3 sm:px-4 font-semibold text-white whitespace-nowrap">' + esc(u.name) + "</td>" +
+          '<td class="py-3 px-3 sm:px-4">' + statusBadge + "</td>" +
+          '<td class="py-3 px-3 sm:px-4">' + progressHtml + "</td>" +
+          '<td class="py-3 px-3 sm:px-4">' + timeHtml + "</td>" +
+          '<td class="py-3 px-3 sm:px-4">' + penaltyHtml + "</td>" +
+          '<td class="py-3 px-3 sm:px-4">' + timestampsHtml + "</td>" +
+          '<td class="py-3 px-3 sm:px-4 text-right">' +
             '<button type="button" onclick="removeSingleUser(\'' + esc(u.id) + '\')" ' +
               'class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-red-950 border border-zinc-800 hover:border-red-800 font-mono-doc text-xs text-zinc-400 hover:text-red-300 cursor-pointer transition">' +
               "Sil" +
@@ -287,14 +299,15 @@
 
     const lines = [headers.map(csvCell).join(";")];
     rows.forEach(function (u) {
+      const totalSecs = u.status === "solved" ? u.seconds : (u.liveSeconds || u.seconds);
       lines.push([
         u.rank ? u.rank : "-",
         u.name,
         u.status === "solved" ? "Vakayı Çözdü" : "Soruşturmada",
         u.stageLabel,
-        u.timeFormatted,
-        u.seconds,
-        u.baseSeconds,
+        u.status === "solved" ? u.timeFormatted : (u.liveTimeFormatted || u.timeFormatted),
+        totalSecs,
+        Math.max(0, totalSecs - u.penalty),
         u.penalty,
         u.wrongAttempts,
         u.lockSolved ? "Açıldı" : "Kilitli",
@@ -304,7 +317,6 @@
       ].map(csvCell).join(";"));
     });
 
-    // UTF-8 BOM ile Türkçe karakterlerin Microsoft Excel'de kusursuz açılmasını sağla
     const bom = "\uFEFF";
     const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -393,10 +405,19 @@
     refreshAdminData();
     startPolling();
 
+    // SSE veya sekme olayı geldiğinde anında tabloyu yenile
     window.UserStore.subscribe(function () {
       cachedUsers = window.UserStore.getLocalUsers(sortMode);
       renderTable();
     });
+
+    // Aktif soruşturmadaki oyuncuların sürelerini yerelde her saniye akıcı ilerlet
+    setInterval(function () {
+      if (isAutoRefresh && cachedUsers.some(function (u) { return u.status !== "solved"; })) {
+        cachedUsers = window.UserStore.getLocalUsers(sortMode);
+        renderTable();
+      }
+    }, 1000);
   }
 
   document.addEventListener("DOMContentLoaded", function () {
