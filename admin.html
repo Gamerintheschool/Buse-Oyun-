@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Kullanıcı Takip Paneli – Gölgekapı Hastanesi Dosya 001</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600;700;900&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="bg-[#050505] text-zinc-100 selection:bg-red-900 selection:text-white">
+  <div class="noise-overlay"></div>
+
+  <!-- ÜST BAR -->
+  <header class="sticky top-0 z-30 bg-[#050505]/95 backdrop-blur-md border-b border-zinc-800/90 px-4 py-3.5">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse"></span>
+        <div>
+          <div class="font-mono-doc text-[11px] text-red-500 uppercase tracking-widest">
+            GÖLGEKAPI HASTANESİ • DOSYA #001
+          </div>
+          <h1 class="font-typewriter text-lg sm:text-2xl text-white">
+            ADMİN KATILIMCI &amp; SKOR TAKİP PANELİ
+          </h1>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="syncModeBadge" class="px-3 py-1.5 rounded-lg border font-mono-doc text-xs"></span>
+        <button type="button" onclick="toggleCloudConfigPanel()"
+          class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-mono-doc text-xs text-zinc-200 transition cursor-pointer">
+          ⚙️ Veri Kaynağı
+        </button>
+        <a href="./index.html"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white font-semibold text-xs sm:text-sm transition">
+          <span>← Oyuna Dön</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- PIN KİLİDİ (Yalnızca config.js içinde adminPin tanımlanmışsa gösterilir) -->
+  <section id="adminPinGate" class="hidden max-w-md mx-auto mt-20 px-4">
+    <div class="bg-[#0d0d10] border border-zinc-800 rounded-2xl p-6 text-center shadow-2xl">
+      <div class="text-3xl mb-2">🔐</div>
+      <h2 class="font-typewriter text-xl text-white mb-1">YÖNETİCİ DOĞRULAMASI</h2>
+      <p class="font-mono-doc text-xs text-zinc-400 mb-5">
+        Katılımcı takip paneline erişmek için yönetici PIN kodunu girin.
+      </p>
+      <form onsubmit="handleAdminPinSubmit(event)" class="space-y-3">
+        <input type="password" id="adminPinInput" required placeholder="Yönetici PIN..."
+          class="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-red-600 text-center text-white font-mono-doc text-sm focus:outline-none" />
+        <div id="adminPinError" class="hidden text-xs font-mono-doc text-red-400">
+          Hatalı PIN kodu. Lütfen tekrar deneyin.
+        </div>
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-red-700 hover:bg-red-600 text-white font-bold text-sm uppercase tracking-wider cursor-pointer transition">
+          PANELE GİRİŞ YAP
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ANA ADMİN İÇERİĞİ -->
+  <main id="adminMainContent" class="max-w-6xl mx-auto px-4 pt-6 pb-20">
+    <!-- BULUT BAĞLANTISI AYAR KUTUSU (Açılır/Kapanır) -->
+    <section id="cloudConfigPanel" class="hidden mb-6 bg-[#0d0d10] border border-zinc-800 rounded-2xl p-5">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <span class="font-mono-doc text-xs text-red-400 uppercase">STATİK DEPLOY ORTAK VERİTABANI AYARI</span>
+          <h2 class="font-typewriter text-lg text-white mt-0.5">Firebase Realtime Database Bağlantısı</h2>
+        </div>
+        <button type="button" onclick="toggleCloudConfigPanel()" class="text-xs font-mono-doc text-zinc-400 hover:text-white cursor-pointer">
+          ✕ Kapat
+        </button>
+      </div>
+      <p class="text-xs font-mono-doc text-zinc-400 mb-3 leading-relaxed">
+        Vercel, Netlify veya GitHub Pages üzerinde <strong>farklı telefon/bilgisayarlardan</strong> giren tüm oyuncuların aynı listede buluşması için
+        <code class="text-red-300 bg-zinc-900 px-1.5 py-0.5 rounded">js/config.js</code> dosyasındaki
+        <code class="text-red-300 bg-zinc-900 px-1.5 py-0.5 rounded">firebaseDatabaseUrl</code> alanına ücretsiz Firebase Realtime Database adresinizi yazmanız yeterlidir.
+        Bu tarayıcıda hızlı test yapmak için aşağıya da yapıştırabilirsiniz:
+      </p>
+      <form onsubmit="saveCloudUrlFromAdmin(event)" class="flex flex-col sm:flex-row gap-2.5">
+        <input type="url" id="cloudUrlInput"
+          placeholder="https://proje-adiniz-default-rtdb.europe-west1.firebasedatabase.app"
+          class="flex-1 px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-red-600 text-white font-mono-doc text-xs sm:text-sm focus:outline-none" />
+        <button type="submit"
+          class="px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-600 text-white font-bold text-xs uppercase tracking-wider cursor-pointer transition">
+          Kaydet &amp; Bağlan
+        </button>
+        <button type="button" onclick="clearCloudUrlFromAdmin()"
+          class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 font-mono-doc text-xs cursor-pointer transition">
+          Yerel Moda Dön
+        </button>
+      </form>
+    </section>
+
+    <!-- CANLI ÖZET İSTATİSTİK KARTLARI -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div class="bg-[#0d0d10] border border-zinc-800/90 rounded-2xl p-4 sm:p-5">
+        <div class="font-mono-doc text-[11px] text-zinc-500 uppercase">TOPLAM KATILIMCI</div>
+        <div id="statTotalUsers" class="font-mono-doc text-2xl sm:text-3xl font-bold text-white mt-1">0</div>
+        <div id="statLastUpdated" class="font-mono-doc text-[11px] text-zinc-500 mt-1">Son güncelleme: --:--:--</div>
+      </div>
+
+      <div class="bg-[#0d0d10] border border-zinc-800/90 rounded-2xl p-4 sm:p-5">
+        <div class="font-mono-doc text-[11px] text-emerald-400 uppercase">VAKAYI ÇÖZEN</div>
+        <div id="statSolvedUsers" class="font-mono-doc text-2xl sm:text-3xl font-bold text-emerald-400 mt-1">0</div>
+        <div id="statCompletionRate" class="font-mono-doc text-[11px] text-zinc-400 mt-1">Tamamlama oranı: %0</div>
+      </div>
+
+      <div class="bg-[#0d0d10] border border-zinc-800/90 rounded-2xl p-4 sm:p-5">
+        <div class="font-mono-doc text-[11px] text-amber-400 uppercase">AKTİF SORUŞTURMADA</div>
+        <div id="statActiveUsers" class="font-mono-doc text-2xl sm:text-3xl font-bold text-amber-400 mt-1">0</div>
+        <div class="font-mono-doc text-[11px] text-zinc-400 mt-1">Dosyaları inceleyenler</div>
+      </div>
+
+      <div class="bg-[#0d0d10] border border-zinc-800/90 rounded-2xl p-4 sm:p-5">
+        <div class="font-mono-doc text-[11px] text-red-400 uppercase">EN HIZLI / ORTALAMA SÜRE</div>
+        <div id="statBestTime" class="font-mono-doc text-2xl sm:text-3xl font-bold text-red-400 mt-1">--:--</div>
+        <div id="statAvgTime" class="font-mono-doc text-[11px] text-zinc-400 mt-1">Ortalama çözüm: --:--</div>
+      </div>
+    </section>
+
+    <!-- FİLTRELEME, ARAMA VE KONTROL ÇUBUĞU -->
+    <section class="bg-[#0d0d10] border border-zinc-800/90 rounded-2xl p-4 sm:p-5 mb-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Durum Sekmeleri -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-admin-filter="all" onclick="setAdminFilter('all')">Tümü</button>
+          <button type="button" data-admin-filter="solved" onclick="setAdminFilter('solved')">Vakayı Çözenler</button>
+          <button type="button" data-admin-filter="investigating" onclick="setAdminFilter('investigating')">Soruşturmada</button>
+        </div>
+
+        <!-- Arama, Sıralama ve Canlı Yenileme -->
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" id="adminSearchInput" oninput="handleAdminSearch()"
+            placeholder="Dedektif adı ara..."
+            class="px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-red-600 text-xs sm:text-sm font-mono-doc text-white placeholder-zinc-500 focus:outline-none" />
+
+          <select id="adminSortSelect" onchange="handleAdminSortChange()"
+            class="px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-red-600 text-xs sm:text-sm font-mono-doc text-zinc-200 focus:outline-none cursor-pointer">
+            <option value="leaderboard">Sıralama: En İyi Skor</option>
+            <option value="recent">Sıralama: En Son Katılan</option>
+            <option value="penalty">Sıralama: En Çok Ceza</option>
+            <option value="name">Sıralama: İsim (A-Z)</option>
+          </select>
+
+          <button type="button" id="autoRefreshBtn" onclick="toggleAutoRefresh()"
+            class="px-3 py-2 rounded-xl bg-emerald-950/50 border border-emerald-700/70 font-mono-doc text-xs text-emerald-300 cursor-pointer transition">
+            ● Canlı: Açık (5sn)
+          </button>
+
+          <button type="button" onclick="refreshAdminData()"
+            class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-mono-doc text-xs text-zinc-200 cursor-pointer transition">
+            ↻ Yenile
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KATILIMCI LİSTE TABLOSU -->
+    <section class="bg-[#0d0d10] border border-zinc-800/90 rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-typewriter text-lg sm:text-xl text-white">KATILAN TÜM KULLANICILAR</h2>
+          <p id="adminShowingCount" class="font-mono-doc text-xs text-zinc-400 mt-0.5">0 kayıt gösteriliyor</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="exportUsersToCSV()"
+            class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-mono-doc text-xs text-zinc-200 cursor-pointer transition">
+            📥 CSV / Excel İndir
+          </button>
+          <button type="button" onclick="confirmClearAllUsers()"
+            class="px-3.5 py-2 rounded-xl bg-red-950/60 hover:bg-red-900/70 border border-red-800/70 font-mono-doc text-xs text-red-300 cursor-pointer transition">
+            🗑️ Tüm Listeyi Sıfırla
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-zinc-800/90 bg-zinc-950/70 font-mono-doc text-[11px] text-zinc-400 uppercase">
+              <th class="py-3.5 px-4">Sıra</th>
+              <th class="py-3.5 px-4">Katılımcı / Dedektif</th>
+              <th class="py-3.5 px-4">Durum &amp; Aşama</th>
+              <th class="py-3.5 px-4">İlerleme Detayı</th>
+              <th class="py-3.5 px-4">Toplam Süre</th>
+              <th class="py-3.5 px-4">Ceza / Hata</th>
+              <th class="py-3.5 px-4">Giriş / Bitiş</th>
+              <th class="py-3.5 px-4 text-right">İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="adminUsersTableBody" class="divide-y divide-zinc-800/70 text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/admin.js"></script>
+</body>
+</html>

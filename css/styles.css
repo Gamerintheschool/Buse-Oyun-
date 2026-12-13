@@ -1,0 +1,157 @@
+:root {
+  --bg-black: #050505;
+  --bg-panel: #0d0d10;
+  --blood-red: #dc2626;
+  --blood-dark: #450a0a;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg-black);
+  color: #f4f4f5;
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.font-typewriter {
+  font-family: 'Special Elite', 'Courier Prime', monospace;
+}
+
+.font-mono-doc {
+  font-family: 'Courier Prime', monospace;
+}
+
+/* Hafif dosya/gren dokusu */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.03;
+  background-image: radial-gradient(#ffffff 0.75px, transparent 0.75px);
+  background-size: 16px 16px;
+}
+
+/* Kan lekesi ve EKG nabız animasyonları */
+@keyframes pulseBlood {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.02); }
+}
+
+@keyframes dripSlow {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(5px) scaleY(1.05); }
+}
+
+@keyframes ecgDraw {
+  0% { stroke-dashoffset: 1000; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.blood-splatter {
+  animation: pulseBlood 6s ease-in-out infinite;
+}
+
+.blood-drip {
+  animation: dripSlow 5s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+.ecg-path {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: ecgDraw 3.2s linear infinite;
+}
+
+/* UV Mor Işık Efektleri */
+.uv-active-box {
+  box-shadow: inset 0 0 40px rgba(139, 92, 246, 0.35), 0 0 25px rgba(124, 58, 237, 0.25);
+  border-color: #8b5cf6 !important;
+  background-color: #130d24 !important;
+}
+
+.uv-hidden-ink {
+  color: rgba(167, 139, 250, 0.05);
+  text-shadow: none;
+  user-select: none;
+  transition: all 0.45s ease;
+}
+
+.uv-revealed-ink {
+  color: #c4b5fd;
+  text-shadow: 0 0 10px rgba(167, 139, 250, 0.9), 0 0 20px rgba(139, 92, 246, 0.7);
+  user-select: text;
+}
+
+/* Damga Animasyonu */
+@keyframes stampDrop {
+  0% { opacity: 0; transform: scale(2.4) rotate(-14deg); }
+  70% { opacity: 1; transform: scale(0.95) rotate(-5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-6deg); }
+}
+
+.stamp-animate {
+  animation: stampDrop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Hata Sarsıntısı */
+@keyframes shakeError {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+.shake-animate {
+  animation: shakeError 0.4s ease-in-out;
+}
+
+/* Sekme Butonları */
+.tab-btn {
+  transition: all 0.2s ease;
+}
+
+.tab-btn.active {
+  background-color: #991b1b;
+  color: #ffffff;
+  border-color: #ef4444;
+  box-shadow: 0 0 16px rgba(220, 38, 38, 0.35);
+}
+
+/* Ceza uyarısı uçuş animasyonu */
+@keyframes floatPenalty {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-22px); }
+}
+
+.penalty-badge {
+  animation: floatPenalty 1.4s ease-out forwards;
+}
+
+/* Özel ince kaydırma çubuğu (Katılımcı listesi & Admin tablosu) */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #09090b;
+  border-radius: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}
